@@ -310,7 +310,13 @@ export function useRaceEngine({
     setCountdownState(null);
     setHasError(false);
     setNitroActive(false);
+    setNitroCharge(0);
     setWpm(0);
+    setProgress(0);
+    setElapsedSec(0);
+    setStreak(0);
+    setMistakes(0);
+    setTypedIndex(0);
   }, [closeSocket]);
 
   const triggerNitro = useCallback(() => {
@@ -489,16 +495,18 @@ export function useRaceEngine({
     const sim = simRef.current;
     if (!room || !Array.isArray(room.racers)) return;
     const myId = onlineClientIdRef.current;
+    const isPreRace = room.phase === "waiting" || room.phase === "countdown";
     const prevById = new Map(sim.racers.map((r) => [r.id, r]));
 
-    // Keep player pinned to lane 3 visually for consistency
+    // Keep player pinned to lane 3; place friends in adjacent center lanes first (2, 4, 1, 0)
     const me = room.racers.find((r) => r.id === myId);
     const others = room.racers.filter((r) => r.id !== myId);
-    const oppLanes = [0, 1, 2, 4];
+    const oppLanes = [2, 4, 1, 0];
 
     const mapped = others.slice(0, 4).map((r, i) => {
       const carObj = getCarById(r.carId);
-      const prev = prevById.get(r.id);
+      const prev = isPreRace ? null : prevById.get(r.id);
+      const prog = isPreRace ? 0 : Math.max(0, Math.min(1, Number(r.progress) || 0));
       return {
         id: r.id,
         lane: oppLanes[i],
@@ -509,19 +517,20 @@ export function useRaceEngine({
         isPro: Boolean(r.isPro),
         isBot: Boolean(r.isBot),
         baseWpm: r.wpm || 50,
-        currentWpm: r.wpm || 0,
-        progress: r.progress || 0,
-        visualProgress: prev ? prev.visualProgress : r.progress || 0,
-        finishTime: r.finishTime ?? null,
-        place: prev ? prev.place : 1,
-        braking: Boolean(r.braking),
+        currentWpm: isPreRace ? 0 : r.wpm || 0,
+        progress: prog,
+        visualProgress: prev ? prev.visualProgress : prog,
+        finishTime: isPreRace ? null : r.finishTime ?? null,
+        place: prev ? prev.place : i + 1,
+        braking: isPreRace ? false : Boolean(r.braking),
         pitch: prev ? prev.pitch : 0
       };
     });
 
     if (me) {
       const myCar = getCarById(saveRef.current.equippedCar);
-      const prevMe = sim.racers.find((r) => r.isPlayer);
+      // Only reuse local player progress if same online session AND race is already underway
+      const prevMe = !isPreRace ? sim.racers.find((r) => r.isPlayer && r.id === me.id) : null;
       mapped.push({
         id: me.id,
         lane: 3,
@@ -535,8 +544,8 @@ export function useRaceEngine({
         progress: prevMe ? prevMe.progress : 0,
         visualProgress: prevMe ? prevMe.visualProgress : 0,
         finishTime: prevMe ? prevMe.finishTime : null,
-        place: prevMe ? prevMe.place : 5,
-        braking: Boolean(sim.hasError),
+        place: prevMe ? prevMe.place : mapped.length + 1,
+        braking: isPreRace ? false : Boolean(sim.hasError),
         pitch: prevMe ? prevMe.pitch : 0
       });
     }
@@ -577,6 +586,7 @@ export function useRaceEngine({
       sim.lastPlace = 5;
       sim.missedKeys = {};
       sim.callouts = [];
+      sim.racers = [];
 
       setOnlineStatus("connecting");
       setTypedIndex(0);
@@ -691,6 +701,28 @@ export function useRaceEngine({
 
         if (msg.type === "countdown") {
           sim.phase = "countdown";
+          sim.typedIndex = 0;
+          sim.hasError = false;
+          sim.mistakes = 0;
+          sim.totalKeystrokes = 0;
+          sim.streak = 0;
+          sim.maxStreak = 0;
+          sim.elapsedSec = 0;
+          sim.displayWpm = 0;
+          sim.targetWpm = 0;
+          if (msg.room?.passage) {
+            sim.passage = msg.room.passage;
+            sim.passageLength = msg.room.passage.length;
+            setPassage(msg.room.passage);
+          }
+          setTypedIndex(0);
+          setProgress(0);
+          setHasError(false);
+          setStreak(0);
+          setMistakes(0);
+          setWpm(0);
+          setElapsedSec(0);
+          setResults(null);
           setLobbyRoom(null);
           setLoadingStage("");
           applyOnlineRoom(msg.room);
@@ -703,6 +735,20 @@ export function useRaceEngine({
         if (msg.type === "race_start") {
           sim.phase = "racing";
           sim.startTime = performance.now();
+          sim.typedIndex = 0;
+          sim.hasError = false;
+          sim.mistakes = 0;
+          sim.totalKeystrokes = 0;
+          sim.streak = 0;
+          sim.maxStreak = 0;
+          sim.elapsedSec = 0;
+          if (msg.room?.passage) {
+            sim.passage = msg.room.passage;
+            sim.passageLength = msg.room.passage.length;
+            setPassage(msg.room.passage);
+          }
+          setTypedIndex(0);
+          setProgress(0);
           setLobbyRoom(null);
           setLoadingStage("");
           applyOnlineRoom(msg.room);
@@ -1098,10 +1144,11 @@ export function useRaceEngine({
         }
 
         const player = sim.racers.find((r) => r.isPlayer);
+        const safePassageLen = Math.max(1, sim.passageLength || sim.passage.length || 1);
         const powerBoost = playerCar.power || 1;
         // Nitro gives a real extra step per correct keystroke while active
         const nitroBonus = sim.nitroActive ? (playerCar.nitroMult || 1.38) - 1 : 0;
-        const step = (1 / sim.passageLength) * powerBoost * (1 + nitroBonus * 0.45);
+        const step = (1 / safePassageLen) * powerBoost * (1 + nitroBonus * 0.45);
         const nextTrackPct = Math.min(1, (player ? player.progress : 0) + step);
         if (player) {
           player.progress = nextTrackPct;
@@ -1111,7 +1158,7 @@ export function useRaceEngine({
         setStreak(sim.streak);
         setProgress(nextTrackPct);
 
-        if (nextTrackPct >= 1 || sim.typedIndex >= sim.passageLength) {
+        if (nextTrackPct >= 1 || sim.typedIndex >= safePassageLen) {
           finishRace();
         }
       } else {
