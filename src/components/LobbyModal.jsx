@@ -1,0 +1,314 @@
+import {
+  Flag,
+  Trophy,
+  Zap,
+  Banknote,
+  Warehouse,
+  Play,
+  CloudRain,
+  Sunset,
+  Sparkles,
+  Shuffle,
+  BookOpen,
+  ChevronDown,
+  Globe,
+  Bot
+} from "lucide-react";
+import { DIFFICULTIES, PASSAGES, THEMES } from "../game/data";
+import { getDriverLevel } from "../hooks/useRaceEngine";
+import CarPreview from "./CarPreview";
+
+const THEME_ICONS = {
+  rainy: CloudRain,
+  sunset: Sunset,
+  neon: Sparkles
+};
+
+export default function LobbyModal({
+  difficulty,
+  onChangeDifficulty,
+  theme,
+  onChangeTheme,
+  passageChoice,
+  onChangePassage,
+  customText = "",
+  onChangeCustomText,
+  raceMode = "solo",
+  onChangeRaceMode,
+  roomCodeInput = "",
+  onChangeRoomCode,
+  onlineStatus = "",
+  onChangePlayerName,
+  save,
+  activeCar,
+  onStartRace,
+  onOpenGarage
+}) {
+  const activeDiff = DIFFICULTIES.find((d) => d.id === difficulty) || DIFFICULTIES[1];
+  const isRandomPassage = passageChoice === "random";
+  const driver = getDriverLevel(save.xp || 0);
+
+  return (
+    <div className="overlay">
+      <section className="glass-card lobby-card" aria-label="TypeRush Race Setup">
+        <div className="lobby-sheen" aria-hidden="true" />
+
+        <div className="lobby-inner">
+          {/* Header: Brand + Active Car */}
+          <header className="lobby-header">
+            <div className="lobby-brand-group">
+              <div className="brand-mark">
+                <Flag size={23} strokeWidth={2.2} />
+              </div>
+              <div className="brand-copy">
+                <div className="brand-title-row">
+                  <h1>
+                    Type<span>Rush</span>
+                  </h1>
+                  <span className="driver-lv-chip" title={`XP: ${save.xp || 0} / ${driver.nextCeil}`}>
+                    LV.{driver.level}
+                  </span>
+                  {save.isPro && (
+                    <span className="pro-badge" title="Pro Membership: All cars, +25% rewards, Online Live">
+                      PRO
+                    </span>
+                  )}
+                </div>
+                <p>Precision typing racer — hold your rhythm, hit every key, claim #1.</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="lobby-car-chip"
+              onClick={onOpenGarage}
+              title={`Active Vehicle: ${activeCar.name} (${activeCar.rating} PWR)`}
+            >
+              <CarPreview car={activeCar} width={64} height={26} />
+              <span>
+                {activeCar.name} <small className="chip-pwr">{activeCar.rating} PWR</small>
+              </span>
+            </button>
+          </header>
+
+          {/* Race Mode: Solo vs Online Live */}
+          <div className="control-block">
+            <label>Race Mode</label>
+            <div className="segmented segmented-2" role="radiogroup" aria-label="Race Mode">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={raceMode === "solo"}
+                className={`seg-btn row ${raceMode === "solo" ? "active" : ""}`}
+                onClick={() => onChangeRaceMode?.("solo")}
+              >
+                <Bot size={16} />
+                <span>Solo vs AI</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={raceMode === "online"}
+                className={`seg-btn row ${raceMode === "online" ? "active" : ""}`}
+                onClick={() => onChangeRaceMode?.("online")}
+              >
+                <Globe size={16} />
+                <span>Online Live</span>
+              </button>
+            </div>
+
+            {raceMode === "online" && (
+              <div className="online-fields">
+                <input
+                  type="text"
+                  className="online-input"
+                  placeholder="Driver Name"
+                  maxLength={18}
+                  value={save.playerName || "ProDriver"}
+                  onChange={(e) => onChangePlayerName?.(e.target.value)}
+                  onKeyDown={(e) => e.stopPropagation()}
+                />
+                <input
+                  type="text"
+                  className="online-input code"
+                  placeholder="Room Code (optional)"
+                  maxLength={6}
+                  value={roomCodeInput}
+                  onChange={(e) => onChangeRoomCode?.(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => e.stopPropagation()}
+                />
+              </div>
+            )}
+
+            {onlineStatus === "error" && (
+              <p className="online-err">
+                Multiplayer server offline — run <code>npm run server</code> to connect!
+              </p>
+            )}
+          </div>
+
+          {/* Opponent Pace */}
+          <div className="control-block">
+            <div className="control-label-row">
+              <label>Opponent Pace</label>
+              <span className="pace-hint">{activeDiff.range}</span>
+            </div>
+
+            <div className="segmented" role="radiogroup" aria-label="Opponent Pace">
+              {DIFFICULTIES.map((d) => {
+                const isActive = difficulty === d.id;
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    className={`seg-btn ${isActive ? "active" : ""}`}
+                    onClick={() => onChangeDifficulty(d.id)}
+                  >
+                    <span className="seg-title">{d.label}</span>
+                    <small className="seg-sub">{d.range.replace(" WPM", "")}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Track Weather */}
+          <div className="control-block">
+            <label>Track Weather</label>
+            <div className="segmented segmented-3" role="radiogroup" aria-label="Track Weather">
+              {Object.values(THEMES).map((t) => {
+                const Icon = THEME_ICONS[t.id] || CloudRain;
+                const isActive = theme === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    className={`seg-btn row ${isActive ? "active" : ""}`}
+                    onClick={() => onChangeTheme(t.id)}
+                  >
+                    <Icon size={16} />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Story Passage */}
+          <div className="control-block">
+            <label htmlFor="passage-select">Story Passage</label>
+            <div className="select-wrap">
+              <span className="select-icon-left" aria-hidden="true">
+                {isRandomPassage ? <Shuffle size={16} /> : <BookOpen size={16} />}
+              </span>
+              <select
+                id="passage-select"
+                className="styled-select"
+                value={passageChoice}
+                onChange={(e) => onChangePassage(e.target.value)}
+              >
+                <option value="random">Random Story</option>
+                <option value="0">Tom &amp; Mark Rafting — Featured</option>
+                <option value="custom">Custom Text…</option>
+                {PASSAGES.slice(1).map((p, idx) => {
+                  const words = p.trim().split(/\s+/).length;
+                  return (
+                    <option key={idx + 1} value={String(idx + 1)}>
+                      {p.slice(0, 38)}… — {words} words
+                    </option>
+                  );
+                })}
+              </select>
+              <span className="select-icon-right" aria-hidden="true">
+                <ChevronDown size={17} />
+              </span>
+            </div>
+            {passageChoice === "custom" && (
+              <textarea
+                className="custom-passage-input"
+                rows={2}
+                placeholder="Paste or type your own sentence or paragraph (min 12 chars)…"
+                value={customText}
+                onChange={(e) => onChangeCustomText?.(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+            )}
+          </div>
+
+          {/* Unified Telemetry Strip */}
+          <div className="telemetry-strip">
+            <div className="tele-cell">
+              <div className="tele-label">
+                <Zap size={13} />
+                <span>Best Speed</span>
+              </div>
+              <div className="tele-val">
+                {save.bestWpm.toFixed(1)} <span className="tele-unit">WPM</span>
+              </div>
+            </div>
+
+            <div className="tele-cell">
+              <div className="tele-label">
+                <Trophy size={13} />
+                <span>Races Won</span>
+              </div>
+              <div className="tele-val">{save.wins}</div>
+            </div>
+
+            <div className="tele-cell">
+              <div className="tele-label is-teal">
+                <Banknote size={14} />
+                <span>Bank</span>
+              </div>
+              <div className="tele-val is-teal">${save.cash.toLocaleString()}</div>
+            </div>
+
+            <div className="tele-cell">
+              <div className="tele-label">
+                <Flag size={13} />
+                <span>Total Races</span>
+              </div>
+              <div className="tele-val">{save.races}</div>
+            </div>
+          </div>
+
+          {/* Recent Races Strip */}
+          {save.history && save.history.length > 0 && (
+            <div className="history-strip">
+              <span className="history-title">Recent:</span>
+              <div className="history-pills">
+                {save.history.slice(0, 5).map((h, idx) => (
+                  <span key={`${h.ts}-${idx}`} className={`history-pill ${h.place === 1 ? "is-win" : ""}`}>
+                    <strong>#{h.place}</strong> {h.wpm.toFixed(1)} WPM · {Math.round(h.accuracy)}%
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Actions + Keyboard Hint */}
+          <footer className="lobby-footer">
+            <div className="lobby-actions">
+              <button type="button" className="btn-start" onClick={onStartRace}>
+                <Play size={17} fill="currentColor" />
+                <span>{raceMode === "online" ? "FIND ONLINE RACE" : "START RACE"}</span>
+              </button>
+              <button type="button" className="btn-ghost" onClick={onOpenGarage}>
+                <Warehouse size={17} />
+                <span>GARAGE</span>
+              </button>
+            </div>
+
+            <p className="lobby-hint">
+              Press <kbd>Enter</kbd> to launch right onto the starting grid
+            </p>
+          </footer>
+        </div>
+      </section>
+    </div>
+  );
+}
