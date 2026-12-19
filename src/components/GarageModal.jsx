@@ -1,4 +1,4 @@
-import { X, Check, Lock, Banknote, Warehouse, Trophy } from "lucide-react";
+import { X, Check, LockSimple, Money, Garage, Trophy } from "@phosphor-icons/react";
 import { CARS } from "../game/data";
 import { ACHIEVEMENTS } from "../game/achievements";
 import CarPreview from "./CarPreview";
@@ -18,7 +18,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
           <header className="garage-head">
             <div className="garage-title">
               <div className="garage-icon">
-                <Warehouse size={21} strokeWidth={2.1} />
+                <Garage size={22} weight="duotone" />
               </div>
               <div>
                 <h2>
@@ -34,7 +34,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
 
             <div className="garage-head-right">
               <div className="bank-pill">
-                <Banknote size={15} />
+                <Money size={16} weight="duotone" />
                 <span>${save.cash.toLocaleString()}</span>
               </div>
               <button
@@ -43,7 +43,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
                 onClick={onClose}
                 aria-label="Close Showroom Garage"
               >
-                <X size={17} />
+                <X size={17} weight="bold" />
               </button>
             </div>
           </header>
@@ -100,7 +100,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
 
                   {equipped ? (
                     <button type="button" className="car-btn is-equipped" disabled>
-                      <Check size={15} strokeWidth={2.6} />
+                      <Check size={15} weight="bold" />
                       <span>Equipped</span>
                     </button>
                   ) : owned ? (
@@ -117,12 +117,12 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
                       className="car-btn is-buy"
                       onClick={() => onBuy(car)}
                     >
-                      <Banknote size={15} />
+                      <Money size={16} weight="duotone" />
                       <span>Buy ${car.price.toLocaleString()}</span>
                     </button>
                   ) : (
                     <button type="button" className="car-btn is-locked" disabled>
-                      <Lock size={14} />
+                      <LockSimple size={14} weight="duotone" />
                       <span>${car.price.toLocaleString()}</span>
                     </button>
                   )}
@@ -134,7 +134,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
           {/* Achievements Trophy Strip */}
           <div className="garage-trophies">
             <div className="garage-trophies-head">
-              <Trophy size={13} className="accent-amber" />
+              <Trophy size={14} weight="duotone" className="accent-amber" />
               <span>
                 Achievements ({(save.achievements || []).length} / {ACHIEVEMENTS.length})
               </span>
@@ -147,7 +147,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
                     key={ach.id}
                     className={`trophy-chip ${unlocked ? "is-unlocked" : ""}`}
                   >
-                    {unlocked ? <Check size={11} strokeWidth={3} /> : <Lock size={10} />}
+                    {unlocked ? <Check size={11} weight="bold" /> : <LockSimple size={11} weight="duotone" />}
                     {ach.label}
                   </span>
                 );

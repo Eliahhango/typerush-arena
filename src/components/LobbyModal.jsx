@@ -1,27 +1,27 @@
 import {
-  Flag,
+  FlagCheckered,
   Trophy,
-  Zap,
-  Banknote,
-  Warehouse,
+  Lightning,
+  Money,
+  Garage,
   Play,
   CloudRain,
-  Sunset,
-  Sparkles,
+  SunHorizon,
+  Sparkle,
   Shuffle,
   BookOpen,
-  ChevronDown,
+  CaretDown,
   Globe,
-  Bot
-} from "lucide-react";
+  Robot
+} from "@phosphor-icons/react";
 import { DIFFICULTIES, PASSAGES, THEMES } from "../game/data";
 import { getDriverLevel } from "../hooks/useRaceEngine";
 import CarPreview from "./CarPreview";
 
 const THEME_ICONS = {
   rainy: CloudRain,
-  sunset: Sunset,
-  neon: Sparkles
+  sunset: SunHorizon,
+  neon: Sparkle
 };
 
 export default function LobbyModal({
@@ -61,7 +61,7 @@ export default function LobbyModal({
           <header className="lobby-header">
             <div className="lobby-brand-group">
               <div className="brand-mark">
-                <Flag size={23} strokeWidth={2.2} />
+                <FlagCheckered size={24} weight="duotone" />
               </div>
               <div className="brand-copy">
                 <div className="brand-title-row">
@@ -105,7 +105,7 @@ export default function LobbyModal({
                 className={`seg-btn row ${raceMode === "solo" ? "active" : ""}`}
                 onClick={() => onChangeRaceMode?.("solo")}
               >
-                <Bot size={16} />
+                <Robot size={16} weight="duotone" />
                 <span>Solo vs AI</span>
               </button>
               <button
@@ -115,7 +115,7 @@ export default function LobbyModal({
                 className={`seg-btn row ${raceMode === "online" ? "active" : ""}`}
                 onClick={() => onChangeRaceMode?.("online")}
               >
-                <Globe size={16} />
+                <Globe size={16} weight="duotone" />
                 <span>Online Live</span>
               </button>
             </div>
@@ -197,7 +197,7 @@ export default function LobbyModal({
                     className={`seg-btn row ${isActive ? "active" : ""}`}
                     onClick={() => onChangeTheme(t.id)}
                   >
-                    <Icon size={16} />
+                    <Icon size={16} weight="duotone" />
                     <span>{t.label}</span>
                   </button>
                 );
@@ -210,7 +210,7 @@ export default function LobbyModal({
             <label htmlFor="passage-select">Story Passage</label>
             <div className="select-wrap">
               <span className="select-icon-left" aria-hidden="true">
-                {isRandomPassage ? <Shuffle size={16} /> : <BookOpen size={16} />}
+                {isRandomPassage ? <Shuffle size={16} weight="duotone" /> : <BookOpen size={16} weight="duotone" />}
               </span>
               <select
                 id="passage-select"
@@ -231,7 +231,7 @@ export default function LobbyModal({
                 })}
               </select>
               <span className="select-icon-right" aria-hidden="true">
-                <ChevronDown size={17} />
+                <CaretDown size={16} weight="bold" />
               </span>
             </div>
             {passageChoice === "custom" && (
@@ -250,7 +250,7 @@ export default function LobbyModal({
           <div className="telemetry-strip">
             <div className="tele-cell">
               <div className="tele-label">
-                <Zap size={13} />
+                <Lightning size={14} weight="duotone" />
                 <span>Best Speed</span>
               </div>
               <div className="tele-val">
@@ -260,7 +260,7 @@ export default function LobbyModal({
 
             <div className="tele-cell">
               <div className="tele-label">
-                <Trophy size={13} />
+                <Trophy size={14} weight="duotone" />
                 <span>Races Won</span>
               </div>
               <div className="tele-val">{save.wins}</div>
@@ -268,7 +268,7 @@ export default function LobbyModal({
 
             <div className="tele-cell">
               <div className="tele-label is-teal">
-                <Banknote size={14} />
+                <Money size={15} weight="duotone" />
                 <span>Bank</span>
               </div>
               <div className="tele-val is-teal">${save.cash.toLocaleString()}</div>
@@ -276,7 +276,7 @@ export default function LobbyModal({
 
             <div className="tele-cell">
               <div className="tele-label">
-                <Flag size={13} />
+                <FlagCheckered size={14} weight="duotone" />
                 <span>Total Races</span>
               </div>
               <div className="tele-val">{save.races}</div>
@@ -303,7 +303,7 @@ export default function LobbyModal({
               {raceMode === "online" ? (
                 <>
                   <button type="button" className="btn-start" onClick={onCreateOnlineRoom || onStartRace}>
-                    <Play size={17} fill="currentColor" />
+                    <Play size={17} weight="fill" />
                     <span>CREATE LOBBY</span>
                   </button>
                   <button
@@ -312,18 +312,18 @@ export default function LobbyModal({
                     disabled={roomCodeInput.trim().length < 4}
                     onClick={onJoinOnlineRoom || onStartRace}
                   >
-                    <Globe size={17} />
+                    <Globe size={17} weight="duotone" />
                     <span>JOIN CODE</span>
                   </button>
                 </>
               ) : (
                 <>
                   <button type="button" className="btn-start" onClick={onStartRace}>
-                    <Play size={17} fill="currentColor" />
+                    <Play size={17} weight="fill" />
                     <span>START RACE</span>
                   </button>
                   <button type="button" className="btn-ghost" onClick={onOpenGarage}>
-                    <Warehouse size={17} />
+                    <Garage size={17} weight="duotone" />
                     <span>GARAGE</span>
                   </button>
                 </>

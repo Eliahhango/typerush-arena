@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { X, Trophy, Medal, Users, Plus, Play, FastForward, UserPlus } from "lucide-react";
+import { X, Trophy, Medal, Users, Plus, Play, FastForward, UserPlus } from "@phosphor-icons/react";
 import { api } from "../services/api";
 
 export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
@@ -79,7 +79,7 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
         <header className="panel-head">
           <div className="panel-title">
             <div className="panel-icon amber">
-              <Trophy size={19} />
+              <Trophy size={20} weight="duotone" />
             </div>
             <div>
               <h2>Leagues &amp; Competitions</h2>
@@ -88,19 +88,19 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
           </div>
 
           <button type="button" className="icon-close" onClick={onClose} aria-label="Close Leagues">
-            <X size={17} />
+            <X size={17} weight="bold" />
           </button>
         </header>
 
         <div className="panel-tabs">
           <button type="button" className={`p-tab ${tab === "leagues" ? "active" : ""}`} onClick={() => setTab("leagues")}>
-            <Medal size={14} /> Divisions
+            <Medal size={15} weight="duotone" /> Divisions
           </button>
           <button type="button" className={`p-tab ${tab === "tournaments" ? "active" : ""}`} onClick={() => setTab("tournaments")}>
-            <Trophy size={14} /> Tournaments
+            <Trophy size={15} weight="duotone" /> Tournaments
           </button>
           <button type="button" className={`p-tab ${tab === "leaderboards" ? "active" : ""}`} onClick={() => setTab("leaderboards")}>
-            <Users size={14} /> Leaderboards
+            <Users size={15} weight="duotone" /> Leaderboards
           </button>
         </div>
 
@@ -151,7 +151,7 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
                     <option value={16}>16 Players</option>
                   </select>
                   <button type="submit" className="btn-start sm">
-                    <Plus size={14} /> Create
+                    <Plus size={14} weight="bold" /> Create
                   </button>
                 </form>
               )}
@@ -185,12 +185,12 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
                         )}
                         {t.status === "open" && t.isCreator && (
                           <button type="button" className="btn-start sm" onClick={() => handleTournamentAction(t.id, "start")}>
-                            <Play size={13} fill="currentColor" /> Start
+                            <Play size={13} weight="fill" /> Start
                           </button>
                         )}
                         {t.status === "active" && t.isCreator && (
                           <button type="button" className="btn-start sm" onClick={() => handleTournamentAction(t.id, "advance")}>
-                            <FastForward size={13} /> Advance Round
+                            <FastForward size={14} weight="duotone" /> Advance Round
                           </button>
                         )}
                       </div>
@@ -228,7 +228,7 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
                       onKeyDown={(e) => e.stopPropagation()}
                     />
                     <button type="submit" className="btn-ghost sm">
-                      <UserPlus size={14} /> Add
+                      <UserPlus size={15} weight="duotone" /> Add
                     </button>
                   </form>
                 )}

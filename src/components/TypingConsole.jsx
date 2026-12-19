@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AlertTriangle, Flame, ShieldAlert, Zap } from "lucide-react";
+import { Warning, Fire, ShieldWarning, Lightning } from "@phosphor-icons/react";
 import Speedometer from "./Speedometer";
 
 export default function TypingConsole({
@@ -58,7 +58,7 @@ export default function TypingConsole({
         {/* Backspace Error Lock Alert */}
         {hasError && (
           <div className="error-toast" role="alert">
-            <AlertTriangle size={15} />
+            <Warning size={16} weight="duotone" />
             <span>First hit the Backspace key!</span>
           </div>
         )}
@@ -97,7 +97,7 @@ export default function TypingConsole({
             disabled={!nitroReady}
             title={nitroReady ? "Press Tab or click to trigger Nitro Boost!" : "Build a streak to charge Nitro"}
           >
-            <Zap size={13} fill={nitroReady || nitroActive ? "currentColor" : "none"} />
+            <Lightning size={13} weight={nitroReady || nitroActive ? "fill" : "duotone"} />
             <span className="nitro-label">
               {nitroActive ? "NITRO ACTIVE!" : nitroReady ? "NITRO READY (TAB)" : "NITRO"}
             </span>
@@ -112,10 +112,10 @@ export default function TypingConsole({
           <div className="live-chips">
             {mult && <span className="chip chip-mult">{mult}</span>}
             <span className={`chip ${streak >= 14 ? "chip-hot" : ""}`}>
-              <Flame size={13} /> Streak: <strong>{streak}</strong>
+              <Fire size={14} weight="duotone" /> Streak: <strong>{streak}</strong>
             </span>
             <span className={`chip ${mistakes > 0 ? "chip-warn" : ""}`}>
-              <ShieldAlert size={13} /> Mistakes: <strong>{mistakes}</strong>
+              <ShieldWarning size={14} weight="duotone" /> Mistakes: <strong>{mistakes}</strong>
             </span>
           </div>
         </div>

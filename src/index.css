@@ -383,12 +383,13 @@ kbd {
   height: 48px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #34d399, #06b6d4);
-  color: #020617;
+  background: linear-gradient(160deg, #162332 0%, #0e1724 100%);
+  color: #2dd4bf;
+  border: 1px solid rgba(45, 212, 191, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px -4px rgba(20, 184, 166, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .brand-copy {

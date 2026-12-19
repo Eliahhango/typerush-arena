@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, Trophy, Zap, Target, LogOut, User } from "lucide-react";
+import { X, Trophy, Lightning, Target, SignOut, UserCircle } from "@phosphor-icons/react";
 import { api } from "../services/api";
 
 export default function ProfilePanel({ user, onLogout, onClose }) {
@@ -20,7 +20,7 @@ export default function ProfilePanel({ user, onLogout, onClose }) {
         <header className="panel-head">
           <div className="panel-title">
             <div className="panel-icon sky">
-              <User size={19} />
+              <UserCircle size={22} weight="duotone" />
             </div>
             <div>
               <h2>
@@ -35,10 +35,10 @@ export default function ProfilePanel({ user, onLogout, onClose }) {
 
           <div className="panel-head-actions">
             <button type="button" className="btn-ghost sm" onClick={onLogout}>
-              <LogOut size={14} /> Sign Out
+              <SignOut size={15} weight="duotone" /> Sign Out
             </button>
             <button type="button" className="icon-close" onClick={onClose} aria-label="Close Profile">
-              <X size={17} />
+              <X size={17} weight="bold" />
             </button>
           </div>
         </header>
@@ -46,19 +46,19 @@ export default function ProfilePanel({ user, onLogout, onClose }) {
         <div className="panel-body">
           <div className="res-telemetry-strip">
             <div className="res-tele-cell">
-              <div className="res-tele-label"><Trophy size={14} className="accent-amber" /><span>Record</span></div>
+              <div className="res-tele-label"><Trophy size={15} weight="duotone" className="accent-amber" /><span>Record</span></div>
               <div className="res-tele-val">{user.stats.wins}W <span className="res-tele-slash">/ {user.stats.losses}L</span></div>
             </div>
             <div className="res-tele-cell">
-              <div className="res-tele-label"><Zap size={14} className="accent-teal" /><span>Best WPM</span></div>
+              <div className="res-tele-label"><Lightning size={15} weight="duotone" className="accent-teal" /><span>Best WPM</span></div>
               <div className="res-tele-val">{Number(user.stats.bestWpm || 0).toFixed(1)}</div>
             </div>
             <div className="res-tele-cell">
-              <div className="res-tele-label"><Zap size={14} className="accent-sky" /><span>Avg WPM</span></div>
+              <div className="res-tele-label"><Lightning size={15} weight="duotone" className="accent-sky" /><span>Avg WPM</span></div>
               <div className="res-tele-val">{Number(user.stats.avgWpm || 0).toFixed(1)}</div>
             </div>
             <div className="res-tele-cell">
-              <div className="res-tele-label"><Target size={14} className="accent-violet" /><span>Avg Acc</span></div>
+              <div className="res-tele-label"><Target size={15} weight="duotone" className="accent-violet" /><span>Avg Acc</span></div>
               <div className="res-tele-val">{Number(user.stats.avgAccuracy ?? 100).toFixed(1)}%</div>
             </div>
           </div>

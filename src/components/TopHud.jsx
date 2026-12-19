@@ -1,4 +1,15 @@
-import { Volume2, VolumeX, Warehouse, Gauge, Timer, Banknote, Car, Trophy, Sparkles, User } from "lucide-react";
+import {
+  SpeakerHigh,
+  SpeakerSlash,
+  Garage,
+  Gauge,
+  Timer,
+  Money,
+  CarProfile,
+  Trophy,
+  Sparkle,
+  UserCircle
+} from "@phosphor-icons/react";
 
 function formatTimer(sec) {
   const m = Math.floor(sec / 60);
@@ -30,7 +41,7 @@ export default function TopHud({
     <header className="hud-top">
       <div className="hud-group">
         <div className="hud-pill hud-wpm" title="Live speed">
-          <Gauge size={16} className="hud-ico accent-teal" />
+          <Gauge size={17} weight="duotone" className="hud-ico accent-teal" />
           <span className="hud-num">{Math.round(wpm)}</span>
           <span className="hud-unit">WPM</span>
         </div>
@@ -40,14 +51,14 @@ export default function TopHud({
             className={`hud-pill hud-rank ${rank === 1 ? "is-first" : ""}`}
             title={rank === 1 ? "Lead ahead of #2" : "Gap to #1 leader"}
           >
-            <Trophy size={14} />
+            <Trophy size={15} weight="duotone" />
             <span className="hud-rank-val">#{rank}</span>
             {phase === "racing" && <span className="hud-gap">{gapLabel}</span>}
           </div>
         )}
 
         <div className="hud-pill hud-cash" title="Bank balance">
-          <Banknote size={15} className="accent-teal" />
+          <Money size={16} weight="duotone" className="accent-teal" />
           <span className="hud-num-sm">${cash.toLocaleString()}</span>
         </div>
       </div>
@@ -56,7 +67,7 @@ export default function TopHud({
         <div className="progress-track">
           <div className="progress-fill" style={{ width: `${pct}%` }} />
           <div className="progress-car-marker" style={{ left: `calc(${pct}% - 10px)` }}>
-            <Car size={12} />
+            <CarProfile size={13} weight="fill" />
           </div>
         </div>
         <span className="progress-pct">{pct}%</span>
@@ -64,20 +75,20 @@ export default function TopHud({
 
       <div className="hud-group">
         <button type="button" className="hud-btn-garage" onClick={onOpenStories} title="Stories">
-          <Sparkles size={14} className="accent-teal" />
+          <Sparkle size={15} weight="duotone" className="accent-teal" />
           <span className="hide-sm">Stories</span>
         </button>
         <button type="button" className="hud-btn-garage" onClick={onOpenLeagues} title="Leagues & Tournaments">
-          <Trophy size={14} className="accent-amber" />
+          <Trophy size={15} weight="duotone" className="accent-amber" />
           <span className="hide-sm">Leagues</span>
         </button>
         <button type="button" className="hud-btn-garage" onClick={onOpenGarage} title="Showroom Garage">
-          <Warehouse size={14} />
+          <Garage size={15} weight="duotone" />
           <span className="hide-sm">Garage</span>
         </button>
         {user && (
           <button type="button" className="hud-btn-garage" onClick={onOpenProfile} title="Driver Profile">
-            <User size={14} className="accent-sky" />
+            <UserCircle size={15} weight="duotone" className="accent-sky" />
             <span className="hide-sm">{user.username}</span>
           </button>
         )}
@@ -88,10 +99,10 @@ export default function TopHud({
           title={soundOn ? "Mute sound" : "Unmute sound"}
           aria-label="Toggle Sound"
         >
-          {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          {soundOn ? <SpeakerHigh size={17} weight="duotone" /> : <SpeakerSlash size={17} weight="duotone" />}
         </button>
         <div className="hud-pill hud-timer" title="Elapsed race time">
-          <Timer size={15} className="hud-ico accent-sky" />
+          <Timer size={16} weight="duotone" className="hud-ico accent-sky" />
           <span className="hud-mono">{formatTimer(elapsedSec)}</span>
         </div>
       </div>

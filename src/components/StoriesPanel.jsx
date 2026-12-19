@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { X, Plus, Heart, Eye, Trash2, ChevronLeft, ChevronRight, Sparkles, Clock } from "lucide-react";
+import { X, Plus, Heart, Eye, Trash, CaretLeft, CaretRight, Sparkle, Clock } from "@phosphor-icons/react";
 import { api } from "../services/api";
 
 const TINTS = ["#0f2422", "#132038", "#231936", "#2b1e12", "#12262e"];
@@ -96,7 +96,7 @@ export default function StoriesPanel({ user, onClose }) {
         <header className="panel-head">
           <div className="panel-title">
             <div className="panel-icon teal">
-              <Sparkles size={19} />
+              <Sparkle size={20} weight="duotone" />
             </div>
             <div>
               <h2>Community Stories</h2>
@@ -111,12 +111,12 @@ export default function StoriesPanel({ user, onClose }) {
                 className="btn-start sm"
                 onClick={() => setCreating((v) => !v)}
               >
-                <Plus size={15} />
+                <Plus size={15} weight="bold" />
                 <span>{creating ? "Cancel" : "Post Story"}</span>
               </button>
             )}
             <button type="button" className="icon-close" onClick={onClose} aria-label="Close Stories">
-              <X size={17} />
+              <X size={17} weight="bold" />
             </button>
           </div>
         </header>
@@ -197,7 +197,7 @@ export default function StoriesPanel({ user, onClose }) {
                   <div className="story-card-top">
                     <span className="story-cat">{s.category}</span>
                     <span className="story-exp">
-                      <Clock size={11} /> {s.permanent ? "Permanent" : "24h"}
+                      <Clock size={12} weight="duotone" /> {s.permanent ? "Permanent" : "24h"}
                     </span>
                   </div>
                   <h3>{s.title}</h3>
@@ -209,8 +209,8 @@ export default function StoriesPanel({ user, onClose }) {
                       <small style={{ color: s.authorDivisionColor }}>{s.authorDivision}</small>
                     </div>
                     <div className="story-metrics">
-                      <span><Eye size={13} /> {s.viewCount}</span>
-                      <span><Heart size={13} fill={s.likedByMe ? "#f43f5e" : "none"} /> {s.likeCount}</span>
+                      <span><Eye size={14} weight="duotone" /> {s.viewCount}</span>
+                      <span><Heart size={14} weight={s.likedByMe ? "fill" : "duotone"} color={s.likedByMe ? "#f43f5e" : "currentColor"} /> {s.likeCount}</span>
                     </div>
                   </div>
                 </article>
@@ -230,7 +230,7 @@ export default function StoriesPanel({ user, onClose }) {
               <div className="story-card-top">
                 <span className="story-cat">{activeStory.category}</span>
                 <button type="button" className="icon-close" onClick={() => setViewerIdx(null)}>
-                  <X size={16} />
+                  <X size={16} weight="bold" />
                 </button>
               </div>
               <h2>{activeStory.title}</h2>
@@ -249,7 +249,7 @@ export default function StoriesPanel({ user, onClose }) {
                     className={`story-act-btn ${activeStory.likedByMe ? "is-liked" : ""}`}
                     onClick={() => handleLike(activeStory.id)}
                   >
-                    <Heart size={15} fill={activeStory.likedByMe ? "#f43f5e" : "none"} />
+                    <Heart size={16} weight={activeStory.likedByMe ? "fill" : "duotone"} color={activeStory.likedByMe ? "#f43f5e" : "currentColor"} />
                     <span>{activeStory.likeCount}</span>
                   </button>
                   {activeStory.canDelete && (
@@ -258,7 +258,7 @@ export default function StoriesPanel({ user, onClose }) {
                       className="story-act-btn is-del"
                       onClick={() => handleDelete(activeStory.id)}
                     >
-                      <Trash2 size={15} />
+                      <Trash size={15} weight="duotone" />
                     </button>
                   )}
                   <button
@@ -267,7 +267,7 @@ export default function StoriesPanel({ user, onClose }) {
                     disabled={viewerIdx <= 0}
                     onClick={() => openStory(Math.max(0, viewerIdx - 1))}
                   >
-                    <ChevronLeft size={16} />
+                    <CaretLeft size={16} weight="bold" />
                   </button>
                   <button
                     type="button"
@@ -275,7 +275,7 @@ export default function StoriesPanel({ user, onClose }) {
                     disabled={viewerIdx >= stories.length - 1}
                     onClick={() => openStory(Math.min(stories.length - 1, viewerIdx + 1))}
                   >
-                    <ChevronRight size={16} />
+                    <CaretRight size={16} weight="bold" />
                   </button>
                 </div>
               </div>

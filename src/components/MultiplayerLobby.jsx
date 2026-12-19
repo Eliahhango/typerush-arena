@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, Crown, UserMinus, Play, Users, LogOut, Bot, X } from "lucide-react";
+import { Copy, Check, Crown, UserMinus, Play, Users, SignOut, Robot, X } from "@phosphor-icons/react";
 import { CARS } from "../game/data";
 import CarPreview from "./CarPreview";
 
@@ -46,7 +46,7 @@ export default function MultiplayerLobby({
                 >
                   <span>CODE:</span>
                   <strong>{room.code}</strong>
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                  {copied ? <Check size={14} weight="bold" /> : <Copy size={14} weight="duotone" />}
                 </button>
               </div>
               <p>
@@ -56,7 +56,7 @@ export default function MultiplayerLobby({
             </div>
 
             <button type="button" className="icon-close" onClick={onLeaveLobby} title="Leave Lobby">
-              <X size={17} />
+              <X size={17} weight="bold" />
             </button>
           </header>
 
@@ -78,7 +78,7 @@ export default function MultiplayerLobby({
                         {isMe && <span className="mp-tag me">YOU</span>}
                         {p.isHost && (
                           <span className="mp-tag host">
-                            <Crown size={11} /> HOST
+                            <Crown size={12} weight="fill" /> HOST
                           </span>
                         )}
                         {p.isPro && <span className="pro-badge">PRO</span>}
@@ -96,7 +96,7 @@ export default function MultiplayerLobby({
                       onClick={() => onKickPlayer(p.id)}
                       title={`Remove ${p.name} from lobby`}
                     >
-                      <UserMinus size={14} />
+                      <UserMinus size={14} weight="duotone" />
                       <span>Remove</span>
                     </button>
                   )}
@@ -107,7 +107,7 @@ export default function MultiplayerLobby({
             {Array.from({ length: Math.max(0, 5 - humans.length) }).map((_, i) => (
               <div key={`slot-${i}`} className="mp-player-row is-empty">
                 <div className="mp-player-left">
-                  <Users size={15} className="muted" />
+                  <Users size={16} weight="duotone" className="muted" />
                   <span>
                     {room.fillWithBots ? "AI Bot will fill this slot on launch" : "Open slot — share code to invite"}
                   </span>
@@ -126,13 +126,13 @@ export default function MultiplayerLobby({
                     onChange={(e) => onToggleBots(e.target.checked)}
                     disabled={room.phase !== "waiting"}
                   />
-                  <Bot size={15} />
+                  <Robot size={16} weight="duotone" />
                   <span>Fill empty slots with AI bots</span>
                 </label>
 
                 <div className="mp-actions">
                   <button type="button" className="btn-ghost" onClick={onLeaveLobby}>
-                    <LogOut size={16} />
+                    <SignOut size={16} weight="duotone" />
                     <span>Leave</span>
                   </button>
                   <button
@@ -141,7 +141,7 @@ export default function MultiplayerLobby({
                     disabled={room.phase !== "waiting"}
                     onClick={onStartRace}
                   >
-                    <Play size={16} fill="currentColor" />
+                    <Play size={16} weight="fill" />
                     <span>START RACE ({humans.length})</span>
                   </button>
                 </div>
@@ -150,7 +150,7 @@ export default function MultiplayerLobby({
               <div className="mp-wait-bar">
                 <span>Waiting for <strong>{room.hostName}</strong> (host) to start the race…</span>
                 <button type="button" className="btn-ghost sm" onClick={onLeaveLobby}>
-                  <LogOut size={15} />
+                  <SignOut size={15} weight="duotone" />
                   <span>Leave</span>
                 </button>
               </div>

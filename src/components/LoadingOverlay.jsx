@@ -1,5 +1,5 @@
 // Game-specific racing loading animations for every lifecycle stage
-import { Flag } from "lucide-react";
+import { FlagCheckered } from "@phosphor-icons/react";
 
 const STAGE_COPY = {
   boot: {
@@ -61,7 +61,7 @@ export default function LoadingOverlay({ stage = "boot", detail = "", inline = f
         <div className="loader-track" aria-hidden="true">
           <div className="loader-dashes" />
           <div className="loader-racer">
-            <Flag size={16} />
+            <FlagCheckered size={18} weight="duotone" />
           </div>
         </div>
 

@@ -1,14 +1,14 @@
 import {
-  Flag,
-  RotateCcw,
-  Warehouse,
+  FlagCheckered,
+  ArrowCounterClockwise,
+  Garage,
   Trophy,
-  Zap,
+  Lightning,
   Target,
   Clock,
-  Banknote,
-  Sparkles
-} from "lucide-react";
+  Money,
+  Sparkle
+} from "@phosphor-icons/react";
 
 function formatResultTimeNum(sec) {
   const m = Math.floor(sec / 60);
@@ -87,7 +87,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
           <header className="results-banner">
             <div className="results-banner-left">
               <div className="podium-badge">
-                <Flag size={21} strokeWidth={2.2} />
+                <FlagCheckered size={22} weight="duotone" />
               </div>
               <div className="results-heading">
                 <h2>Race Results</h2>
@@ -104,7 +104,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
             <div className="results-banner-actions">
               {onOpenStories && (
                 <button type="button" className="btn-res-garage" onClick={onOpenStories}>
-                  <Sparkles size={15} />
+                  <Sparkle size={15} weight="duotone" />
                   <span>Share</span>
                 </button>
               )}
@@ -114,11 +114,11 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
                 </button>
               )}
               <button type="button" className="btn-res-garage" onClick={onOpenGarage}>
-                <Warehouse size={16} />
+                <Garage size={16} weight="duotone" />
                 <span>Garage</span>
               </button>
               <button type="button" className="btn-race-again" onClick={onRaceAgain}>
-                <RotateCcw size={16} strokeWidth={2.4} />
+                <ArrowCounterClockwise size={16} weight="bold" />
                 <span>RACE AGAIN</span>
               </button>
             </div>
@@ -128,7 +128,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
           <div className="res-telemetry-strip">
             <div className="res-tele-cell">
               <div className="res-tele-label">
-                <Trophy size={14} className="accent-amber" />
+                <Trophy size={15} weight="duotone" className="accent-amber" />
                 <span>Placed</span>
               </div>
               <div className="res-tele-val">
@@ -138,7 +138,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
 
             <div className="res-tele-cell">
               <div className="res-tele-label">
-                <Clock size={14} className="accent-sky" />
+                <Clock size={15} weight="duotone" className="accent-sky" />
                 <span>Time</span>
               </div>
               <div className="res-tele-val">
@@ -148,7 +148,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
 
             <div className="res-tele-cell">
               <div className="res-tele-label">
-                <Zap size={14} className="accent-teal" />
+                <Lightning size={15} weight="duotone" className="accent-teal" />
                 <span>Speed</span>
               </div>
               <div className="res-tele-val">
@@ -158,7 +158,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
 
             <div className="res-tele-cell">
               <div className="res-tele-label">
-                <Target size={14} className="accent-violet" />
+                <Target size={15} weight="duotone" className="accent-violet" />
                 <span>Accuracy</span>
               </div>
               <div className="res-tele-val">{accuracy.toFixed(1)}%</div>
@@ -169,7 +169,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
           <div className="results-payout">
             <div className="payout-left">
               <div className="payout-icon">
-                <Banknote size={17} />
+                <Money size={18} weight="duotone" />
               </div>
               <span className="payout-label">Prize Money Earned</span>
             </div>
@@ -177,7 +177,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
             <div className="payout-right">
               {isNewBest && (
                 <span className="record-pill">
-                  <Sparkles size={12} />
+                  <Sparkle size={12} weight="duotone" />
                   <span>New Best WPM</span>
                 </span>
               )}
@@ -214,7 +214,7 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
               <span className="ach-unlock-title">Unlocked:</span>
               {newAchievements.map((a) => (
                 <span key={a.id} className="ach-pill">
-                  <Trophy size={12} /> {a.label}
+                  <Trophy size={13} weight="duotone" /> {a.label}
                 </span>
               ))}
             </div>

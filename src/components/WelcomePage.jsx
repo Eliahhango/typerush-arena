@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { Flag, Users, Trophy, Sparkles, Zap, ShieldCheck, ArrowRight, Play, X } from "lucide-react";
+import {
+  FlagCheckered,
+  Users,
+  Trophy,
+  Sparkle,
+  Lightning,
+  ShieldCheck,
+  ArrowRight,
+  Play,
+  X
+} from "@phosphor-icons/react";
 import { api, setToken } from "../services/api";
 import LoadingOverlay from "./LoadingOverlay";
 
@@ -43,7 +53,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       <nav className="welcome-nav">
         <div className="welcome-brand">
           <div className="brand-mark sm">
-            <Flag size={18} strokeWidth={2.3} />
+            <FlagCheckered size={20} weight="duotone" />
           </div>
           <span className="welcome-wordmark">
             Type<span>Rush</span> Arena
@@ -64,7 +74,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       <main className="welcome-main">
         <div className="welcome-hero">
           <span className="hero-pill">
-            <Sparkles size={13} /> Competitive Multiplayer Typing Racer
+            <Sparkle size={14} weight="duotone" /> Competitive Multiplayer Typing Racer
           </span>
           <h1>
             Type Faster. <span>Race Real Players.</span> Climb the Leagues.
@@ -78,13 +88,13 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
           <div className="hero-cta">
             <button type="button" className="w-btn-cta" onClick={() => openAuth("register")}>
               <span>Get Started Free</span>
-              <ArrowRight size={18} />
+              <ArrowRight size={18} weight="bold" />
             </button>
             <button type="button" className="w-btn-outline" onClick={() => openAuth("login")}>
               <span>Sign In</span>
             </button>
             <button type="button" className="w-btn-link" onClick={onGuestPlay}>
-              <Play size={14} /> Try Solo Demo
+              <Play size={14} weight="fill" /> Try Solo Demo
             </button>
           </div>
         </div>
@@ -93,7 +103,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
         <section className="welcome-features" aria-label="Platform Features">
           <article className="wf-card">
             <div className="wf-icon teal">
-              <Users size={20} />
+              <Users size={22} weight="duotone" />
             </div>
             <h3>Creator-Controlled Lobbies</h3>
             <p>
@@ -104,7 +114,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
 
           <article className="wf-card">
             <div className="wf-icon amber">
-              <Trophy size={20} />
+              <Trophy size={22} weight="duotone" />
             </div>
             <h3>Leagues &amp; Tournaments</h3>
             <p>
@@ -115,7 +125,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
 
           <article className="wf-card">
             <div className="wf-icon sky">
-              <Zap size={20} />
+              <Lightning size={22} weight="duotone" />
             </div>
             <h3>Realistic Vehicle Physics</h3>
             <p>
@@ -126,7 +136,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
 
           <article className="wf-card">
             <div className="wf-icon violet">
-              <ShieldCheck size={20} />
+              <ShieldCheck size={22} weight="duotone" />
             </div>
             <h3>Unlimited Stories &amp; Profiles</h3>
             <p>
@@ -156,7 +166,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
                 onClick={() => setAuthMode(null)}
                 aria-label="Close authentication modal"
               >
-                <X size={17} />
+                <X size={17} weight="bold" />
               </button>
             </div>
 
@@ -206,7 +216,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
 
                 <button type="submit" className="btn-start auth-submit">
                   <span>{authMode === "register" ? "Create Account & Enter Lobby" : "Sign In"}</span>
-                  <ArrowRight size={17} />
+                  <ArrowRight size={17} weight="bold" />
                 </button>
 
                 <p className="auth-switch">
