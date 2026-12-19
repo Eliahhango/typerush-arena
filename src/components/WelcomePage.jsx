@@ -167,7 +167,6 @@ export default function WelcomePage({
             height={756}
             className="wp-hero-img"
             loading="eager"
-            fetchPriority="high"
             decoding="async"
           />
           <div className="wp-hero-scrim" />
@@ -467,7 +466,7 @@ export default function WelcomePage({
               <FlagCheckered size={16} weight="duotone" />
             </span>
             <span className="wp-brand-text sm">
-              Type<span>Rush</span> Arena
+              Type<span>Rush</span>{" "}Arena
             </span>
           </div>
           <div className="wp-footer-links">

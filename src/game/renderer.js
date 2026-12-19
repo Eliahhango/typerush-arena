@@ -254,7 +254,8 @@ export class RaceRenderer {
 
     // 9. Cars + badges (smooth natural tarmac glide, zero jumping or overlap)
     state.racers.forEach((racer, idx) => {
-      const laneCenterY = roadTop + (idx + 0.54) * laneH;
+      const laneIdx = Number.isInteger(racer.lane) ? racer.lane : idx;
+      const laneCenterY = roadTop + (laneIdx + 0.54) * laneH;
       const worldX = racer.visualProgress * totalTrackPx;
       const screenX = playerAnchorX + (worldX - cameraX);
 
@@ -364,6 +365,36 @@ export class RaceRenderer {
         racer,
         state.phase
       );
+
+      // Off-screen directional indicator so friends/rivals are always trackable in their lane
+      if (!racer.isPlayer && (screenX < -carWidth * 0.55 || screenX > w + carWidth * 0.55)) {
+        const isAhead = screenX > w + carWidth * 0.55;
+        const deltaMeters = Math.max(1, Math.round(Math.abs((racer.visualProgress - pProg) * 240)));
+        const cleanName = String(racer.name || "Rival").replace(" (LIVE)", "").slice(0, 14);
+        const label = isAhead ? `${cleanName} +${deltaMeters}m →` : `← ${cleanName} -${deltaMeters}m`;
+
+        ctx.save();
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 18;
+        const pillH = 24;
+        const pillX = isAhead ? w - pillW - 12 : 12;
+        const pillY = laneCenterY - pillH / 2;
+
+        ctx.fillStyle = "rgba(9, 13, 20, 0.88)";
+        ctx.strokeStyle = racer.isBot ? "rgba(148, 163, 184, 0.45)" : "rgba(45, 212, 191, 0.72)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = racer.isBot ? "#cbd5e1" : "#5eead4";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, pillX + 9, laneCenterY + 0.5);
+        ctx.restore();
+      }
     });
 
     // 10. Rain streaks foreground
