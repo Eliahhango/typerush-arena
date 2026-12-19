@@ -108,10 +108,20 @@ export class RaceRenderer {
     const laneCount = 5;
     const laneH = roadH / laneCount;
 
-    const totalTrackPx = Math.max(2800, state.passageLength * 19);
-    const playerAnchorX = w * 0.5;
+    const totalTrackPx = Math.max(3000, state.passageLength * 20);
+    const carWidth = Math.max(76, Math.min(124, w * 0.11));
+    const carHeight = carWidth * 0.39;
+
+    // Smooth camera anchor (matches reference video):
+    // Cars start cleanly behind the checkered start line (~58% width),
+    // then the camera smoothly glides so the active pack rides near center screen.
     const player = state.racers.find((r) => r.isPlayer) || state.racers[3];
-    const cameraX = player ? player.visualProgress * totalTrackPx : 0;
+    const startLineAnchorX = w * 0.62;
+    const cruiseAnchorX = w * 0.5;
+    const pProg = player ? player.visualProgress : 0;
+    const blend = Math.min(1, pProg * 14);
+    const playerAnchorX = startLineAnchorX - carWidth * 0.62 + (cruiseAnchorX - (startLineAnchorX - carWidth * 0.62)) * blend;
+    const cameraX = pProg * totalTrackPx;
 
     // Trigger finish confetti + crisp camera flash once when transitioning to finished
     if (state.phase === "finished" && this.lastPhase !== "finished") {
@@ -120,19 +130,13 @@ export class RaceRenderer {
     }
     this.lastPhase = state.phase;
 
+    // Smooth wheel rotation tied directly to real velocity (no jitter)
+    const activeVel = Math.max(0, state.displayWpm);
     if (state.phase === "racing" || state.phase === "finished") {
-      this.wheelAngle += (Math.max(0, state.displayWpm) * 0.13 + 1.2) * dt;
+      this.wheelAngle += (activeVel * 0.115) * dt;
     }
 
-    // Subtle speed camera micro-offset
-    const speedNorm = Math.min(1.2, Math.max(0, state.displayWpm) / 110);
-    const camJitterY =
-      state.phase === "racing" && speedNorm > 0.55
-        ? Math.sin(this.time * 42) * (speedNorm - 0.55) * 0.9
-        : 0;
-
     ctx.save();
-    ctx.translate(0, camJitterY);
 
     // 1. Sky gradient + moon/horizon glow
     const skyGrad = ctx.createLinearGradient(0, 0, 0, skyH);
@@ -227,13 +231,14 @@ export class RaceRenderer {
       }
     });
 
-    // Start & Finish Checkered Lines
-    const startX = playerAnchorX - cameraX;
+    // Start & Finish Checkered Lines (cars line up cleanly behind start line!)
+    const startLineOffset = carWidth * 0.62;
+    const startX = playerAnchorX + startLineOffset - cameraX;
     if (startX > -100 && startX < w + 100) {
       this.drawCheckeredLine(ctx, startX, roadTop + 6, roadH - 12, 34);
       this.drawGantryPost(ctx, startX, roadTop, "START", "#38bdf8");
     }
-    const finishX = playerAnchorX + (totalTrackPx - cameraX);
+    const finishX = playerAnchorX + startLineOffset + (totalTrackPx - cameraX);
     if (finishX > -120 && finishX < w + 160) {
       this.drawCheckeredLine(ctx, finishX, roadTop + 6, roadH - 12, 42);
       this.drawGantryPost(ctx, finishX, roadTop, "FINISH", "#34d399");
@@ -245,35 +250,28 @@ export class RaceRenderer {
     }
 
     // 8. Spray / brake smoke particles behind cars
-    this.updateAndDrawSpray(ctx, dt, cameraX);
+    this.updateAndDrawSpray(ctx, dt, cameraX, playerAnchorX);
 
-    // 9. Cars + badges
-    const carWidth = Math.max(86, Math.min(126, w * 0.11));
-    const carHeight = carWidth * 0.39;
-
+    // 9. Cars + badges (smooth natural tarmac glide, zero jumping or overlap)
     state.racers.forEach((racer, idx) => {
-      const laneCenterY = roadTop + (idx + 0.56) * laneH;
+      const laneCenterY = roadTop + (idx + 0.54) * laneH;
       const worldX = racer.visualProgress * totalTrackPx;
-      let screenX = playerAnchorX + (worldX - cameraX);
-
-      if (state.phase === "lobby" || state.phase === "countdown") {
-        screenX = Math.min(w * 0.6, Math.max(w * 0.22, screenX));
-      }
+      const screenX = playerAnchorX + (worldX - cameraX);
 
       const racerWpm = racer.isPlayer ? state.displayWpm : racer.currentWpm || 0;
-      const speedFactor = racerWpm / 110;
+      const speedFactor = Math.min(1.4, racerWpm / 110);
 
-      // Suspension bounce & pitch (squat on speed, dive on brake)
+      // Subtle planted tarmac suspension + natural weight-transfer pitch only
+      const prevWpm = racer._prevWpm ?? racerWpm;
+      const accel = (racerWpm - prevWpm) / Math.max(0.016, dt);
+      racer._prevWpm = racerWpm;
+
       const isMoving = state.phase === "racing" && racerWpm > 8;
-      const bounce = isMoving
-        ? Math.sin(this.time * (16 + speedFactor * 12) + idx * 1.7) * (0.9 + speedFactor * 0.9)
-        : 0;
+      const bounce = isMoving ? Math.sin(this.time * 12 + idx * 1.9) * 0.45 : 0;
       const targetPitch = racer.braking
-        ? 0.048 // nose dive
-        : isMoving
-          ? -Math.min(0.032, speedFactor * 0.025) // rear squat
-          : 0;
-      racer.pitch = (racer.pitch || 0) + (targetPitch - (racer.pitch || 0)) * Math.min(1, dt * 10);
+        ? 0.036 // subtle nose dive on brake
+        : Math.max(-0.026, Math.min(0.02, -accel * 0.00055));
+      racer.pitch = (racer.pitch || 0) + (targetPitch - (racer.pitch || 0)) * Math.min(1, dt * 7);
 
       // Emit water spray or brake smoke particles
       if (state.phase === "racing" && (racer.braking || (theme.rain && speedFactor > 0.2))) {
@@ -909,8 +907,7 @@ export class RaceRenderer {
     ctx.restore();
   }
 
-  updateAndDrawSpray(ctx, dt, cameraX) {
-    const playerAnchorX = this.width * 0.5;
+  updateAndDrawSpray(ctx, dt, cameraX, playerAnchorX = this.width * 0.5) {
     ctx.save();
     for (let i = this.sprayParticles.length - 1; i >= 0; i--) {
       const p = this.sprayParticles[i];

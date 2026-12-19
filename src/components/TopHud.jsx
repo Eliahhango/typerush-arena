@@ -1,4 +1,4 @@
-import { Volume2, VolumeX, Warehouse, Gauge, Timer, Banknote, Car, Trophy } from "lucide-react";
+import { Volume2, VolumeX, Warehouse, Gauge, Timer, Banknote, Car, Trophy, Sparkles, User } from "lucide-react";
 
 function formatTimer(sec) {
   const m = Math.floor(sec / 60);
@@ -15,8 +15,12 @@ export default function TopHud({
   progress,
   elapsedSec,
   soundOn,
+  user,
   onToggleSound,
-  onOpenGarage
+  onOpenGarage,
+  onOpenStories,
+  onOpenLeagues,
+  onOpenProfile
 }) {
   const pct = Math.round(Math.max(0, Math.min(1, progress)) * 100);
   const showRank = phase === "racing" || phase === "finished";
@@ -38,9 +42,7 @@ export default function TopHud({
           >
             <Trophy size={14} />
             <span className="hud-rank-val">#{rank}</span>
-            {phase === "racing" && (
-              <span className="hud-gap">{gapLabel}</span>
-            )}
+            {phase === "racing" && <span className="hud-gap">{gapLabel}</span>}
           </div>
         )}
 
@@ -61,6 +63,24 @@ export default function TopHud({
       </div>
 
       <div className="hud-group">
+        <button type="button" className="hud-btn-garage" onClick={onOpenStories} title="Stories">
+          <Sparkles size={14} className="accent-teal" />
+          <span className="hide-sm">Stories</span>
+        </button>
+        <button type="button" className="hud-btn-garage" onClick={onOpenLeagues} title="Leagues & Tournaments">
+          <Trophy size={14} className="accent-amber" />
+          <span className="hide-sm">Leagues</span>
+        </button>
+        <button type="button" className="hud-btn-garage" onClick={onOpenGarage} title="Showroom Garage">
+          <Warehouse size={14} />
+          <span className="hide-sm">Garage</span>
+        </button>
+        {user && (
+          <button type="button" className="hud-btn-garage" onClick={onOpenProfile} title="Driver Profile">
+            <User size={14} className="accent-sky" />
+            <span className="hide-sm">{user.username}</span>
+          </button>
+        )}
         <button
           type="button"
           className="hud-btn-icon"
@@ -69,10 +89,6 @@ export default function TopHud({
           aria-label="Toggle Sound"
         >
           {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
-        </button>
-        <button type="button" className="hud-btn-garage" onClick={onOpenGarage}>
-          <Warehouse size={15} />
-          <span>Garage</span>
         </button>
         <div className="hud-pill hud-timer" title="Elapsed race time">
           <Timer size={15} className="hud-ico accent-sky" />

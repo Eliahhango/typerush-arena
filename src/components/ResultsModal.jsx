@@ -56,7 +56,7 @@ function WpmSparkline({ data = [] }) {
   );
 }
 
-export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onReturnToLobby }) {
+export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onReturnToLobby, onOpenStories }) {
   if (!results) return null;
   const {
     place,
@@ -66,6 +66,9 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
     accuracy,
     earned,
     xpEarned = 0,
+    leagueDelta = null,
+    promoted = false,
+    newDivision = "",
     maxStreak = 0,
     wpmHistory = [],
     missedKeys = [],
@@ -99,9 +102,15 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
             </div>
 
             <div className="results-banner-actions">
+              {onOpenStories && (
+                <button type="button" className="btn-res-garage" onClick={onOpenStories}>
+                  <Sparkles size={15} />
+                  <span>Share</span>
+                </button>
+              )}
               {onReturnToLobby && (
                 <button type="button" className="btn-res-garage" onClick={onReturnToLobby}>
-                  <span>Setup</span>
+                  <span>Lobby</span>
                 </button>
               )}
               <button type="button" className="btn-res-garage" onClick={onOpenGarage}>
@@ -173,6 +182,14 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
                 </span>
               )}
               {xpEarned > 0 && <span className="xp-pill">+{xpEarned} XP</span>}
+              {leagueDelta !== null && (
+                <span className={`xp-pill ${leagueDelta < 0 ? "is-neg" : ""}`}>
+                  {leagueDelta >= 0 ? `+${leagueDelta}` : leagueDelta} LP
+                </span>
+              )}
+              {promoted && newDivision && (
+                <span className="record-pill">PROMOTED: {newDivision}</span>
+              )}
               {maxStreak >= 15 && <span className="streak-pill">{maxStreak}x Max</span>}
               <strong className="payout-amount">+${earned.toLocaleString()}</strong>
             </div>

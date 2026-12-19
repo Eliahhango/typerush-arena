@@ -38,6 +38,9 @@ export default function LobbyModal({
   roomCodeInput = "",
   onChangeRoomCode,
   onlineStatus = "",
+  onlineError = "",
+  onCreateOnlineRoom,
+  onJoinOnlineRoom,
   onChangePlayerName,
   save,
   activeCar,
@@ -131,7 +134,7 @@ export default function LobbyModal({
                 <input
                   type="text"
                   className="online-input code"
-                  placeholder="Room Code (optional)"
+                  placeholder="Enter Room Code"
                   maxLength={6}
                   value={roomCodeInput}
                   onChange={(e) => onChangeRoomCode?.(e.target.value.toUpperCase())}
@@ -140,9 +143,13 @@ export default function LobbyModal({
               </div>
             )}
 
-            {onlineStatus === "error" && (
+            {(onlineStatus === "error" || onlineError) && (
               <p className="online-err">
-                Multiplayer server offline — run <code>npm run server</code> to connect!
+                {onlineError || (
+                  <>
+                    Multiplayer server offline — run <code>npm run server</code> to connect!
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -293,14 +300,34 @@ export default function LobbyModal({
           {/* Actions + Keyboard Hint */}
           <footer className="lobby-footer">
             <div className="lobby-actions">
-              <button type="button" className="btn-start" onClick={onStartRace}>
-                <Play size={17} fill="currentColor" />
-                <span>{raceMode === "online" ? "FIND ONLINE RACE" : "START RACE"}</span>
-              </button>
-              <button type="button" className="btn-ghost" onClick={onOpenGarage}>
-                <Warehouse size={17} />
-                <span>GARAGE</span>
-              </button>
+              {raceMode === "online" ? (
+                <>
+                  <button type="button" className="btn-start" onClick={onCreateOnlineRoom || onStartRace}>
+                    <Play size={17} fill="currentColor" />
+                    <span>CREATE LOBBY</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    disabled={roomCodeInput.trim().length < 4}
+                    onClick={onJoinOnlineRoom || onStartRace}
+                  >
+                    <Globe size={17} />
+                    <span>JOIN CODE</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="btn-start" onClick={onStartRace}>
+                    <Play size={17} fill="currentColor" />
+                    <span>START RACE</span>
+                  </button>
+                  <button type="button" className="btn-ghost" onClick={onOpenGarage}>
+                    <Warehouse size={17} />
+                    <span>GARAGE</span>
+                  </button>
+                </>
+              )}
             </div>
 
             <p className="lobby-hint">

@@ -1,0 +1,73 @@
+// Game-specific racing loading animations for every lifecycle stage
+import { Flag } from "lucide-react";
+
+const STAGE_COPY = {
+  boot: {
+    title: "Warming Up Engines",
+    subtitle: "Preparing track lighting, cars, and telemetry…",
+    lights: "red"
+  },
+  auth: {
+    title: "Checking Pit Pass",
+    subtitle: "Verifying your driver credentials and profile…",
+    lights: "amber"
+  },
+  create_room: {
+    title: "Building Race Lobby",
+    subtitle: "Generating your unique invitation code and opening the grid…",
+    lights: "amber"
+  },
+  join_room: {
+    title: "Joining Starting Grid",
+    subtitle: "Syncing room state and racer telemetry…",
+    lights: "amber"
+  },
+  waiting: {
+    title: "Waiting for Racers",
+    subtitle: "Share your room code — host can launch when ready.",
+    lights: "red"
+  },
+  loading_track: {
+    title: "Loading Circuit",
+    subtitle: "Streaming asphalt surface, weather, and opponent vehicles…",
+    lights: "amber"
+  },
+  starting: {
+    title: "Lights Out!",
+    subtitle: "Hold your home row — race starts on green.",
+    lights: "green"
+  },
+  results: {
+    title: "Validating Results",
+    subtitle: "Storing standings, league points, XP, and race rewards…",
+    lights: "green"
+  }
+};
+
+export default function LoadingOverlay({ stage = "boot", detail = "", inline = false }) {
+  const copy = STAGE_COPY[stage] || STAGE_COPY.boot;
+
+  return (
+    <div className={inline ? "loader-inline" : "loader-overlay"} role="status" aria-live="polite">
+      <div className="loader-card">
+        {/* Mini starting light strip */}
+        <div className="loader-lights" aria-hidden="true">
+          <span className={`ll-dot ${copy.lights === "red" ? "on red" : "on red"}`} />
+          <span className={`ll-dot ${copy.lights === "amber" || copy.lights === "green" ? "on amber" : ""}`} />
+          <span className={`ll-dot ${copy.lights === "green" ? "on green" : ""}`} />
+        </div>
+
+        {/* Animated scrolling tarmac bar with racing car silhouette */}
+        <div className="loader-track" aria-hidden="true">
+          <div className="loader-dashes" />
+          <div className="loader-racer">
+            <Flag size={16} />
+          </div>
+        </div>
+
+        <h3>{copy.title}</h3>
+        <p>{detail || copy.subtitle}</p>
+      </div>
+    </div>
+  );
+}

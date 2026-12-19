@@ -1,12 +1,81 @@
+import { useEffect, useState } from "react";
+import { api, getToken, setToken } from "./services/api";
 import { useRaceEngine } from "./hooks/useRaceEngine";
+import WelcomePage from "./components/WelcomePage";
+import LoadingOverlay from "./components/LoadingOverlay";
 import TopHud from "./components/TopHud";
 import LobbyModal from "./components/LobbyModal";
+import MultiplayerLobby from "./components/MultiplayerLobby";
 import GarageModal from "./components/GarageModal";
+import StoriesPanel from "./components/StoriesPanel";
+import LeaguesPanel from "./components/LeaguesPanel";
+import ProfilePanel from "./components/ProfilePanel";
 import ResultsModal from "./components/ResultsModal";
 import TypingConsole from "./components/TypingConsole";
 
 export default function App() {
+  const [booting, setBooting] = useState(true);
+  const [user, setUser] = useState(null);
+  const [enteredAsGuest, setEnteredAsGuest] = useState(false);
+
+  const [showStories, setShowStories] = useState(false);
+  const [showLeagues, setShowLeagues] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+
   const game = useRaceEngine();
+
+  // Check existing session token on initial boot
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      setBooting(false);
+      return;
+    }
+    api
+      .me()
+      .then((res) => {
+        if (res?.user) {
+          setUser(res.user);
+          game.handleSetPlayerName(res.user.username);
+        }
+      })
+      .catch(() => {
+        setToken("");
+      })
+      .finally(() => {
+        setTimeout(() => setBooting(false), 380);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleAuthenticated = (authedUser) => {
+    setUser(authedUser);
+    setEnteredAsGuest(false);
+    game.handleSetPlayerName(authedUser.username);
+  };
+
+  const handleLogout = () => {
+    setToken("");
+    setUser(null);
+    setShowProfile(false);
+    setEnteredAsGuest(false);
+    game.returnToLobby();
+  };
+
+  if (booting) {
+    return <LoadingOverlay stage="boot" />;
+  }
+
+  if (!user && !enteredAsGuest) {
+    return (
+      <WelcomePage
+        onAuthenticated={handleAuthenticated}
+        onGuestPlay={() => setEnteredAsGuest(true)}
+      />
+    );
+  }
+
+  const anyModalOpen = showStories || showLeagues || showProfile || game.showGarage;
 
   return (
     <div className="app-shell">
@@ -19,14 +88,20 @@ export default function App() {
         progress={game.progress}
         elapsedSec={game.elapsedSec}
         soundOn={game.soundOn}
+        user={user}
         onToggleSound={game.handleToggleSound}
         onOpenGarage={() => game.setShowGarage(true)}
+        onOpenStories={() => setShowStories(true)}
+        onOpenLeagues={() => setShowLeagues(true)}
+        onOpenProfile={() => setShowProfile(true)}
       />
 
       <main className="track-stage">
         <canvas ref={game.canvasRef} className="race-canvas" aria-label="Typing race track" />
 
-        {game.phase === "lobby" && !game.showGarage && (
+        {game.loadingStage && <LoadingOverlay stage={game.loadingStage} />}
+
+        {game.phase === "lobby" && !anyModalOpen && !game.loadingStage && (
           <LobbyModal
             difficulty={game.difficulty}
             onChangeDifficulty={game.setDifficulty}
@@ -41,11 +116,26 @@ export default function App() {
             roomCodeInput={game.roomCodeInput}
             onChangeRoomCode={game.setRoomCodeInput}
             onlineStatus={game.onlineStatus}
+            onlineError={game.onlineError}
+            onCreateOnlineRoom={game.createOnlineRoom}
+            onJoinOnlineRoom={game.joinOnlineRoom}
             onChangePlayerName={game.handleSetPlayerName}
             save={game.save}
             activeCar={game.activeCar}
             onStartRace={game.startNewRace}
             onOpenGarage={() => game.setShowGarage(true)}
+          />
+        )}
+
+        {game.phase === "mp_lobby" && game.lobbyRoom && !anyModalOpen && (
+          <MultiplayerLobby
+            room={game.lobbyRoom}
+            myClientId={game.myClientId}
+            notice={game.lobbyNotice}
+            onStartRace={game.startLobbyRace}
+            onKickPlayer={game.kickLobbyPlayer}
+            onToggleBots={game.toggleLobbyBots}
+            onLeaveLobby={game.returnToLobby}
           />
         )}
 
@@ -58,11 +148,32 @@ export default function App() {
           />
         )}
 
-        {game.phase === "finished" && game.results && !game.showGarage && (
+        {showStories && (
+          <StoriesPanel user={user} onClose={() => setShowStories(false)} />
+        )}
+
+        {showLeagues && (
+          <LeaguesPanel
+            user={user}
+            onUserUpdated={setUser}
+            onClose={() => setShowLeagues(false)}
+          />
+        )}
+
+        {showProfile && (
+          <ProfilePanel
+            user={user}
+            onLogout={handleLogout}
+            onClose={() => setShowProfile(false)}
+          />
+        )}
+
+        {game.phase === "finished" && game.results && !anyModalOpen && !game.loadingStage && (
           <ResultsModal
             results={game.results}
             onRaceAgain={game.startNewRace}
             onReturnToLobby={game.returnToLobby}
+            onOpenStories={() => setShowStories(true)}
             onOpenGarage={() => {
               game.setResults(null);
               game.setShowGarage(true);

@@ -3,6 +3,7 @@ import { CARS, DIFFICULTIES, OPPONENT_CARS, OPPONENT_NAMES, PASSAGES, THEMES } f
 import { evaluateAchievements } from "../game/achievements";
 import { soundEngine } from "../game/audio";
 import { RaceRenderer } from "../game/renderer";
+import { api, getToken } from "../services/api";
 
 const SAVE_KEY = "typerush_save_v1";
 const WS_URL =
@@ -120,6 +121,11 @@ export function useRaceEngine() {
   const [raceMode, setRaceMode] = useState("solo"); // solo | online
   const [roomCodeInput, setRoomCodeInput] = useState("");
   const [onlineStatus, setOnlineStatus] = useState(""); // "" | connecting | waiting | live | error
+  const [onlineError, setOnlineError] = useState("");
+  const [lobbyNotice, setLobbyNotice] = useState("");
+  const [lobbyRoom, setLobbyRoom] = useState(null);
+  const [myClientId, setMyClientId] = useState("");
+  const [loadingStage, setLoadingStage] = useState("");
   const [activeRoomCode, setActiveRoomCode] = useState("");
   const [soundOn, setSoundOn] = useState(true);
 
@@ -225,6 +231,10 @@ export function useRaceEngine() {
     onlineClientIdRef.current = null;
     setOnlineStatus("");
     setActiveRoomCode("");
+    setLobbyRoom(null);
+    setMyClientId("");
+    setLobbyNotice("");
+    setLoadingStage("");
   }, []);
 
   const returnToLobby = useCallback(() => {
@@ -362,6 +372,9 @@ export function useRaceEngine() {
       wpmHistory: historySnap,
       missedKeys: missedKeyList,
       newAchievements: newlyUnlocked,
+      leagueDelta: null,
+      promoted: false,
+      newDivision: "",
       isNewBest,
       leaderboard: ordered.map((r) => ({
         lane: r.lane,
@@ -374,8 +387,48 @@ export function useRaceEngine() {
       }))
     };
 
-    timersRef.current.push(setTimeout(() => setResults(payload), 360));
-  }, []);
+    setLoadingStage("results");
+
+    const finalize = (finalPayload) => {
+      timersRef.current.push(
+        setTimeout(() => {
+          setLoadingStage("");
+          setResults(finalPayload);
+        }, 420)
+      );
+    };
+
+    // Persist real race stats & league points to backend when authenticated
+    if (getToken()) {
+      api
+        .recordRace({
+          place,
+          wpm: finalWpm,
+          accuracy,
+          timeSec: sim.elapsedSec,
+          earned,
+          xpEarned,
+          maxStreak: sim.maxStreak,
+          isOnline: Boolean(sim.isOnline),
+          roomCode: activeRoomCode || null
+        })
+        .then((res) => {
+          if (res?.league) {
+            finalize({
+              ...payload,
+              leagueDelta: res.league.leagueDelta,
+              promoted: res.league.promoted,
+              newDivision: res.league.newDivision
+            });
+          } else {
+            finalize(payload);
+          }
+        })
+        .catch(() => finalize(payload));
+    } else {
+      finalize(payload);
+    }
+  }, [activeRoomCode]);
 
   const applyOnlineRoom = useCallback((room) => {
     const sim = simRef.current;
@@ -436,133 +489,211 @@ export function useRaceEngine() {
     sim.racers = mapped.sort((a, b) => a.lane - b.lane);
   }, []);
 
-  const startOnlineRace = useCallback(() => {
-    clearTimers();
-    closeSocket();
+  const openOnlineLobby = useCallback(
+    (action, requestedCode = "") => {
+      clearTimers();
+      closeSocket();
+      setOnlineError("");
+      setLobbyNotice("");
+      setLoadingStage(action === "create" ? "create_room" : "join_room");
 
-    const playerCar = getCarById(saveRef.current.equippedCar);
-    const sim = simRef.current;
-    sim.isOnline = true;
-    sim.phase = "waiting";
-    sim.theme = theme;
-    sim.difficulty = difficulty;
-    sim.typedIndex = 0;
-    sim.hasError = false;
-    sim.mistakes = 0;
-    sim.totalKeystrokes = 0;
-    sim.streak = 0;
-    sim.maxStreak = 0;
-    sim.nitroCharge = 0;
-    sim.nitroActive = false;
-    sim.nitroRemaining = 0;
-    sim.elapsedSec = 0;
-    sim.displayWpm = 0;
-    sim.targetWpm = 0;
-    sim.wpmHistory = [];
-    sim.lastSampleAt = 0;
-    sim.ghostProgress = 0;
-    sim.ghostWpm = saveRef.current.bestWpm || 0;
-    sim.lastPlace = 5;
-    sim.missedKeys = {};
-    sim.callouts = [];
+      const playerCar = getCarById(saveRef.current.equippedCar);
+      const sim = simRef.current;
+      sim.isOnline = true;
+      sim.phase = "waiting";
+      sim.theme = theme;
+      sim.difficulty = difficulty;
+      sim.typedIndex = 0;
+      sim.hasError = false;
+      sim.mistakes = 0;
+      sim.totalKeystrokes = 0;
+      sim.streak = 0;
+      sim.maxStreak = 0;
+      sim.nitroCharge = 0;
+      sim.nitroActive = false;
+      sim.nitroRemaining = 0;
+      sim.elapsedSec = 0;
+      sim.displayWpm = 0;
+      sim.targetWpm = 0;
+      sim.wpmHistory = [];
+      sim.lastSampleAt = 0;
+      sim.ghostProgress = 0;
+      sim.ghostWpm = saveRef.current.bestWpm || 0;
+      sim.lastPlace = 5;
+      sim.missedKeys = {};
+      sim.callouts = [];
 
-    setOnlineStatus("connecting");
-    setTypedIndex(0);
-    setHasError(false);
-    setStreak(0);
-    setMistakes(0);
-    setWpm(0);
-    setRank(5);
-    setGapMeters(0);
-    setElapsedSec(0);
-    setProgress(0);
-    setNitroCharge(0);
-    setNitroActive(false);
-    setResults(null);
-    setShowGarage(false);
+      setOnlineStatus("connecting");
+      setTypedIndex(0);
+      setHasError(false);
+      setStreak(0);
+      setMistakes(0);
+      setWpm(0);
+      setRank(5);
+      setGapMeters(0);
+      setElapsedSec(0);
+      setProgress(0);
+      setNitroCharge(0);
+      setNitroActive(false);
+      setResults(null);
+      setShowGarage(false);
 
-    let ws;
-    try {
-      ws = new WebSocket(WS_URL);
-    } catch {
-      setOnlineStatus("error");
-      return;
-    }
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      ws.send(
-        JSON.stringify({
-          type: "join",
-          name: saveRef.current.playerName || "ProDriver",
-          carId: playerCar.id,
-          isPro: Boolean(saveRef.current.isPro),
-          difficulty,
-          theme,
-          roomCode: roomCodeInput.trim().toUpperCase()
-        })
-      );
-    };
-
-    ws.onerror = () => {
-      setOnlineStatus("error");
-      sim.phase = "lobby";
-      setPhase("lobby");
-    };
-
-    ws.onmessage = (ev) => {
-      let msg;
+      let ws;
       try {
-        msg = JSON.parse(ev.data);
+        ws = new WebSocket(WS_URL);
       } catch {
+        setLoadingStage("");
+        setOnlineStatus("error");
+        setOnlineError("Could not connect to multiplayer server.");
         return;
       }
+      wsRef.current = ws;
 
-      if (msg.type === "welcome") {
-        onlineClientIdRef.current = msg.clientId;
-        return;
-      }
+      ws.onopen = () => {
+        const token = getToken();
+        if (action === "create") {
+          ws.send(
+            JSON.stringify({
+              type: "create_room",
+              token,
+              name: saveRef.current.playerName || "ProDriver",
+              carId: playerCar.id,
+              isPro: Boolean(saveRef.current.isPro),
+              difficulty,
+              theme,
+              fillWithBots: true
+            })
+          );
+        } else {
+          ws.send(
+            JSON.stringify({
+              type: "join_room",
+              token,
+              roomCode: requestedCode.trim().toUpperCase(),
+              name: saveRef.current.playerName || "Driver",
+              carId: playerCar.id,
+              isPro: Boolean(saveRef.current.isPro)
+            })
+          );
+        }
+      };
 
-      if (msg.type === "joined") {
-        onlineClientIdRef.current = msg.clientId;
-        setActiveRoomCode(msg.room.code);
-        setOnlineStatus("waiting");
-        sim.passage = msg.room.passage;
-        sim.passageLength = msg.room.passage.length;
-        setPassage(msg.room.passage);
-        applyOnlineRoom(msg.room);
-        setPhase("countdown");
-        setCountdownState({ mode: "ready", text: `ROOM ${msg.room.code}` });
-        return;
-      }
+      ws.onerror = () => {
+        setLoadingStage("");
+        setOnlineStatus("error");
+        setOnlineError("Multiplayer server offline — check Railway backend or run npm run server.");
+        sim.phase = "lobby";
+        setPhase("lobby");
+      };
 
-      if (msg.type === "countdown") {
-        sim.phase = "countdown";
-        applyOnlineRoom(msg.room);
-        setPhase("countdown");
-        setCountdownState({ mode: msg.step, text: msg.text });
-        soundEngine.playCountdown(msg.step);
-        return;
-      }
+      ws.onmessage = (ev) => {
+        let msg;
+        try {
+          msg = JSON.parse(ev.data);
+        } catch {
+          return;
+        }
 
-      if (msg.type === "race_start") {
-        sim.phase = "racing";
-        sim.startTime = performance.now();
-        applyOnlineRoom(msg.room);
-        setPhase("racing");
-        setOnlineStatus("live");
-        setCountdownState({ mode: "go", text: "TYPE" });
-        soundEngine.playCountdown("go");
-        hiddenInputRef.current?.focus();
-        timersRef.current.push(setTimeout(() => setCountdownState(null), 1000));
-        return;
-      }
+        if (msg.type === "welcome") {
+          onlineClientIdRef.current = msg.clientId;
+          setMyClientId(msg.clientId);
+          return;
+        }
 
-      if (msg.type === "state") {
-        applyOnlineRoom(msg.room);
-      }
-    };
-  }, [applyOnlineRoom, closeSocket, difficulty, roomCodeInput, theme]);
+        if (msg.type === "error") {
+          setLoadingStage("");
+          setOnlineError(msg.message || "Lobby action failed.");
+          if (!lobbyRoom) {
+            setOnlineStatus("error");
+          }
+          return;
+        }
+
+        if (msg.type === "kicked") {
+          closeSocket();
+          sim.phase = "lobby";
+          sim.isOnline = false;
+          setPhase("lobby");
+          setLoadingStage("");
+          setOnlineError(msg.message || "You were removed from the lobby by the host.");
+          return;
+        }
+
+        if (msg.type === "lobby_joined") {
+          onlineClientIdRef.current = msg.clientId;
+          setMyClientId(msg.clientId);
+          setActiveRoomCode(msg.room.code);
+          setLobbyRoom(msg.room);
+          setOnlineStatus("waiting");
+          setLoadingStage("");
+          sim.passage = msg.room.passage;
+          sim.passageLength = msg.room.passage.length;
+          setPassage(msg.room.passage);
+          applyOnlineRoom(msg.room);
+          setPhase("mp_lobby");
+          return;
+        }
+
+        if (msg.type === "countdown") {
+          sim.phase = "countdown";
+          setLobbyRoom(null);
+          setLoadingStage("");
+          applyOnlineRoom(msg.room);
+          setPhase("countdown");
+          setCountdownState({ mode: msg.step, text: msg.text });
+          soundEngine.playCountdown(msg.step);
+          return;
+        }
+
+        if (msg.type === "race_start") {
+          sim.phase = "racing";
+          sim.startTime = performance.now();
+          setLobbyRoom(null);
+          setLoadingStage("");
+          applyOnlineRoom(msg.room);
+          setPhase("racing");
+          setOnlineStatus("live");
+          setCountdownState({ mode: "go", text: "TYPE" });
+          soundEngine.playCountdown("go");
+          hiddenInputRef.current?.focus();
+          timersRef.current.push(setTimeout(() => setCountdownState(null), 1000));
+          return;
+        }
+
+        if (msg.type === "state") {
+          if (msg.notice) setLobbyNotice(msg.notice);
+          if (msg.room.phase === "waiting") {
+            setLobbyRoom(msg.room);
+          }
+          applyOnlineRoom(msg.room);
+        }
+      };
+    },
+    [applyOnlineRoom, closeSocket, difficulty, lobbyRoom, theme]
+  );
+
+  const createOnlineRoom = useCallback(() => openOnlineLobby("create"), [openOnlineLobby]);
+  const joinOnlineRoom = useCallback(() => openOnlineLobby("join", roomCodeInput), [openOnlineLobby, roomCodeInput]);
+
+  const kickLobbyPlayer = useCallback((targetId) => {
+    if (wsRef.current && wsRef.current.readyState === 1) {
+      wsRef.current.send(JSON.stringify({ type: "kick_player", targetId }));
+    }
+  }, []);
+
+  const toggleLobbyBots = useCallback((fillWithBots) => {
+    if (wsRef.current && wsRef.current.readyState === 1) {
+      wsRef.current.send(JSON.stringify({ type: "toggle_bots", fillWithBots }));
+    }
+  }, []);
+
+  const startLobbyRace = useCallback(() => {
+    if (wsRef.current && wsRef.current.readyState === 1) {
+      wsRef.current.send(JSON.stringify({ type: "start_room" }));
+    }
+  }, []);
+
+  const startOnlineRace = createOnlineRoom;
 
   const startNewRace = useCallback(() => {
     if (raceMode === "online") {
@@ -1003,8 +1134,18 @@ export function useRaceEngine() {
     roomCodeInput,
     setRoomCodeInput,
     onlineStatus,
+    onlineError,
+    lobbyNotice,
+    lobbyRoom,
+    myClientId,
+    loadingStage,
     activeRoomCode,
     handleSetPlayerName,
+    createOnlineRoom,
+    joinOnlineRoom,
+    kickLobbyPlayer,
+    toggleLobbyBots,
+    startLobbyRace,
     soundOn,
     handleToggleSound,
     phase,
