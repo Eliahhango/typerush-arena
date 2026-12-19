@@ -1,15 +1,24 @@
-// REST API client for TypeRush Arena (automatically derives HTTP base from VITE_WS_URL)
+// REST API client for TypeRush Arena (automatically handles localhost + Railway production)
+
+const PROD_API_FALLBACK = "https://typerush-arena-backend-production.up.railway.app";
+
+function normalizeHttpUrl(raw) {
+  let u = String(raw || "").trim().replace(/\/$/, "");
+  if (!u) return "";
+  u = u.replace(/^wss:\/\//i, "https://").replace(/^ws:\/\//i, "http://");
+  if (!/^https?:\/\//i.test(u)) u = `https://${u}`;
+  return u;
+}
 
 function getApiBase() {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.replace(/\/$/, "");
-  if (import.meta.env.VITE_WS_URL) {
-    return import.meta.env.VITE_WS_URL
-      .replace(/^wss:\/\//i, "https://")
-      .replace(/^ws:\/\//i, "http://")
-      .replace(/\/$/, "");
-  }
+  if (import.meta.env.VITE_API_URL) return normalizeHttpUrl(import.meta.env.VITE_API_URL);
+  if (import.meta.env.VITE_WS_URL) return normalizeHttpUrl(import.meta.env.VITE_WS_URL);
   if (typeof window !== "undefined") {
-    return `${window.location.protocol}//${window.location.hostname}:3001`;
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://127.0.0.1:3001";
+    }
+    return PROD_API_FALLBACK;
   }
   return "http://127.0.0.1:3001";
 }
@@ -40,11 +49,16 @@ async function request(path, { method = "GET", body, auth = true } = {}) {
     const t = getToken();
     if (t) headers.Authorization = `Bearer ${t}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+  } catch {
+    throw new Error(`Could not reach server (${API_BASE}). Check your connection or backend status.`);
+  }
   let data = null;
   try {
     data = await res.json();

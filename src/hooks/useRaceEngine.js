@@ -6,11 +6,25 @@ import { RaceRenderer } from "../game/renderer";
 import { api, getToken } from "../services/api";
 
 const SAVE_KEY = "typerush_save_v1";
-const WS_URL =
-  import.meta.env.VITE_WS_URL ||
-  (typeof window !== "undefined"
-    ? `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.hostname}:3001`
-    : "ws://127.0.0.1:3001");
+const PROD_WS_FALLBACK = "wss://typerush-arena-backend-production.up.railway.app";
+
+function getWsUrl() {
+  const envUrl = String(import.meta.env.VITE_WS_URL || "").trim().replace(/\/$/, "");
+  if (envUrl) {
+    if (/^wss?:\/\//i.test(envUrl)) return envUrl;
+    return envUrl.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "ws://127.0.0.1:3001";
+    }
+    return PROD_WS_FALLBACK;
+  }
+  return "ws://127.0.0.1:3001";
+}
+
+const WS_URL = getWsUrl();
 const NITRO_KEYS_NEEDED = 18;
 const NITRO_DURATION_SEC = 2.6;
 
