@@ -8,7 +8,10 @@ import {
   CarProfile,
   Trophy,
   Sparkle,
-  UserCircle
+  UserCircle,
+  FlagCheckered,
+  ArrowLeft,
+  UserPlus
 } from "@phosphor-icons/react";
 
 function formatTimer(sec) {
@@ -18,6 +21,7 @@ function formatTimer(sec) {
 }
 
 export default function TopHud({
+  isDemo = false,
   wpm,
   rank = 5,
   gapMeters = 0,
@@ -27,6 +31,8 @@ export default function TopHud({
   elapsedSec,
   soundOn,
   user,
+  onGoHome,
+  onDemoSignUp,
   onToggleSound,
   onOpenGarage,
   onOpenStories,
@@ -37,9 +43,43 @@ export default function TopHud({
   const showRank = phase === "racing" || phase === "finished";
   const gapLabel = gapMeters > 0 ? `+${gapMeters}m` : `${gapMeters}m`;
 
+  const handleHomeLink = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onGoHome?.();
+  };
+
   return (
     <header className="hud-top">
       <div className="hud-group">
+        {isDemo && (
+          <>
+            <a
+              href="/"
+              className="hud-brand-link"
+              onClick={handleHomeLink}
+              title="Back to TypeRush Arena Home"
+            >
+              <span className="hud-brand-crest">
+                <FlagCheckered size={16} weight="duotone" />
+              </span>
+              <span className="hud-brand-name">
+                Type<span>Rush</span>
+              </span>
+            </a>
+
+            <a
+              href="/"
+              className="hud-btn-home"
+              onClick={handleHomeLink}
+              title="Return to Homepage"
+            >
+              <ArrowLeft size={14} weight="bold" />
+              <span className="hide-sm">Back to Home</span>
+            </a>
+          </>
+        )}
+
         <div className="hud-pill hud-wpm" title="Live speed">
           <Gauge size={17} weight="duotone" className="hud-ico accent-teal" />
           <span className="hud-num">{Math.round(wpm)}</span>
@@ -57,10 +97,12 @@ export default function TopHud({
           </div>
         )}
 
-        <div className="hud-pill hud-cash" title="Bank balance">
-          <Money size={16} weight="duotone" className="accent-teal" />
-          <span className="hud-num-sm">${cash.toLocaleString()}</span>
-        </div>
+        {!isDemo && (
+          <div className="hud-pill hud-cash" title="Bank balance">
+            <Money size={16} weight="duotone" className="accent-teal" />
+            <span className="hud-num-sm">${cash.toLocaleString()}</span>
+          </div>
+        )}
       </div>
 
       <div className="hud-center" title={`Race progress: ${pct}%`}>
@@ -74,24 +116,45 @@ export default function TopHud({
       </div>
 
       <div className="hud-group">
-        <button type="button" className="hud-btn-garage" onClick={onOpenStories} title="Stories">
-          <Sparkle size={15} weight="duotone" className="accent-teal" />
-          <span className="hide-sm">Stories</span>
-        </button>
-        <button type="button" className="hud-btn-garage" onClick={onOpenLeagues} title="Leagues & Tournaments">
-          <Trophy size={15} weight="duotone" className="accent-amber" />
-          <span className="hide-sm">Leagues</span>
-        </button>
-        <button type="button" className="hud-btn-garage" onClick={onOpenGarage} title="Showroom Garage">
-          <Garage size={15} weight="duotone" />
-          <span className="hide-sm">Garage</span>
-        </button>
-        {user && (
-          <button type="button" className="hud-btn-garage" onClick={onOpenProfile} title="Driver Profile">
-            <UserCircle size={15} weight="duotone" className="accent-sky" />
-            <span className="hide-sm">{user.username}</span>
-          </button>
+        {isDemo ? (
+          <>
+            <button type="button" className="hud-btn-garage" onClick={onOpenGarage} title="Demo Garage">
+              <Garage size={15} weight="duotone" />
+              <span className="hide-sm">Garage</span>
+            </button>
+            <button
+              type="button"
+              className="hud-btn-signup"
+              onClick={onDemoSignUp}
+              title="Create an account to unlock Online Multiplayer & Leagues"
+            >
+              <UserPlus size={14} weight="bold" />
+              <span className="hide-sm">Create Account</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="hud-btn-garage" onClick={onOpenStories} title="Stories">
+              <Sparkle size={15} weight="duotone" className="accent-teal" />
+              <span className="hide-sm">Stories</span>
+            </button>
+            <button type="button" className="hud-btn-garage" onClick={onOpenLeagues} title="Leagues & Tournaments">
+              <Trophy size={15} weight="duotone" className="accent-amber" />
+              <span className="hide-sm">Leagues</span>
+            </button>
+            <button type="button" className="hud-btn-garage" onClick={onOpenGarage} title="Showroom Garage">
+              <Garage size={15} weight="duotone" />
+              <span className="hide-sm">Garage</span>
+            </button>
+            {user && (
+              <button type="button" className="hud-btn-garage" onClick={onOpenProfile} title="Driver Profile">
+                <UserCircle size={15} weight="duotone" className="accent-sky" />
+                <span className="hide-sm">{user.username}</span>
+              </button>
+            )}
+          </>
         )}
+
         <button
           type="button"
           className="hud-btn-icon"

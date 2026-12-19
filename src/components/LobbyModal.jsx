@@ -25,6 +25,7 @@ const THEME_ICONS = {
 };
 
 export default function LobbyModal({
+  isDemo = false,
   difficulty,
   onChangeDifficulty,
   theme,
@@ -71,10 +72,14 @@ export default function LobbyModal({
                   <span className="driver-lv-chip" title={`XP: ${save.xp || 0} / ${driver.nextCeil}`}>
                     LV.{driver.level}
                   </span>
-                  {save.isPro && (
-                    <span className="pro-badge" title="Pro Membership: All cars, +25% rewards, Online Live">
-                      PRO
-                    </span>
+                  {isDemo ? (
+                    <span className="demo-badge">SOLO DEMO</span>
+                  ) : (
+                    save.isPro && (
+                      <span className="pro-badge" title="Pro Membership: All cars, +25% rewards, Online Live">
+                        PRO
+                      </span>
+                    )
                   )}
                 </div>
                 <p>Precision typing racer — hold your rhythm, hit every key, claim #1.</p>
@@ -94,71 +99,73 @@ export default function LobbyModal({
             </button>
           </header>
 
-          {/* Race Mode: Solo vs Online Live */}
-          <div className="control-block">
-            <label>Race Mode</label>
-            <div className="segmented segmented-2" role="radiogroup" aria-label="Race Mode">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={raceMode === "solo"}
-                className={`seg-btn row ${raceMode === "solo" ? "active" : ""}`}
-                onClick={() => onChangeRaceMode?.("solo")}
-              >
-                <Robot size={16} weight="duotone" />
-                <span>Solo vs AI</span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={raceMode === "online"}
-                className={`seg-btn row ${raceMode === "online" ? "active" : ""}`}
-                onClick={() => onChangeRaceMode?.("online")}
-              >
-                <Globe size={16} weight="duotone" />
-                <span>Online Live</span>
-              </button>
-            </div>
-
-            {raceMode === "online" && (
-              <div className="online-fields">
-                <label className="online-field-col">
-                  <span>Driver Name</span>
-                  <input
-                    type="text"
-                    className="online-input"
-                    placeholder="Your driver name"
-                    maxLength={18}
-                    value={save.playerName || "ProDriver"}
-                    onChange={(e) => onChangePlayerName?.(e.target.value)}
-                    onKeyDown={(e) => e.stopPropagation()}
-                  />
-                </label>
-                <label className="online-field-col">
-                  <span>Invitation Code</span>
-                  <input
-                    type="text"
-                    className="online-input code"
-                    placeholder="e.g. R7KQ"
-                    maxLength={6}
-                    value={roomCodeInput}
-                    onChange={(e) => onChangeRoomCode?.(e.target.value.toUpperCase())}
-                    onKeyDown={(e) => e.stopPropagation()}
-                  />
-                </label>
+          {/* Race Mode: Solo vs Online Live (hidden in Solo Demo mode) */}
+          {!isDemo && (
+            <div className="control-block">
+              <label>Race Mode</label>
+              <div className="segmented segmented-2" role="radiogroup" aria-label="Race Mode">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={raceMode === "solo"}
+                  className={`seg-btn row ${raceMode === "solo" ? "active" : ""}`}
+                  onClick={() => onChangeRaceMode?.("solo")}
+                >
+                  <Robot size={16} weight="duotone" />
+                  <span>Solo vs AI</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={raceMode === "online"}
+                  className={`seg-btn row ${raceMode === "online" ? "active" : ""}`}
+                  onClick={() => onChangeRaceMode?.("online")}
+                >
+                  <Globe size={16} weight="duotone" />
+                  <span>Online Live</span>
+                </button>
               </div>
-            )}
 
-            {(onlineStatus === "error" || onlineError) && (
-              <p className="online-err">
-                {onlineError || (
-                  <>
-                    Multiplayer server offline — run <code>npm run server</code> to connect!
-                  </>
-                )}
-              </p>
-            )}
-          </div>
+              {raceMode === "online" && (
+                <div className="online-fields">
+                  <label className="online-field-col">
+                    <span>Driver Name</span>
+                    <input
+                      type="text"
+                      className="online-input"
+                      placeholder="Your driver name"
+                      maxLength={18}
+                      value={save.playerName || "ProDriver"}
+                      onChange={(e) => onChangePlayerName?.(e.target.value)}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    />
+                  </label>
+                  <label className="online-field-col">
+                    <span>Invitation Code</span>
+                    <input
+                      type="text"
+                      className="online-input code"
+                      placeholder="e.g. R7KQ"
+                      maxLength={6}
+                      value={roomCodeInput}
+                      onChange={(e) => onChangeRoomCode?.(e.target.value.toUpperCase())}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    />
+                  </label>
+                </div>
+              )}
+
+              {(onlineStatus === "error" || onlineError) && (
+                <p className="online-err">
+                  {onlineError || (
+                    <>
+                      Multiplayer server offline — run <code>npm run server</code> to connect!
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Opponent Pace */}
           <div className="control-block">

@@ -3163,3 +3163,93 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Dedicated Solo Demo HUD Controls ---------- */
+.hud-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #fff;
+  margin-right: 4px;
+}
+
+.hud-brand-crest {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #162334 0%, #0c1421 100%);
+  border: 1px solid rgba(45, 212, 191, 0.34);
+  color: #2dd4bf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-brand-name {
+  font-family: "Space Grotesk", var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hud-brand-name span {
+  color: #2dd4bf;
+}
+
+.hud-btn-home {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  background: #121925;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.hud-btn-home:hover {
+  background: #1a2436;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.hud-btn-signup {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(90deg, #34d399, #2dd4bf);
+  color: #020617;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.12s;
+}
+
+.hud-btn-signup:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}

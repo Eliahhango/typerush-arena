@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!images/|assets/|typerush-social-preview\\.png|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

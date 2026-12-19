@@ -58,14 +58,26 @@ const HOW_IT_WORKS = [
   }
 ];
 
-export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
-  const [authMode, setAuthMode] = useState(null); // null | "login" | "register"
+export default function WelcomePage({
+  initialAuthMode = null,
+  onClearInitialAuth,
+  onAuthenticated,
+  onGuestPlay
+}) {
+  const [authMode, setAuthMode] = useState(initialAuthMode); // null | "login" | "register"
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const shellRef = useRef(null);
+
+  useEffect(() => {
+    if (initialAuthMode) {
+      setAuthMode(initialAuthMode);
+      onClearInitialAuth?.();
+    }
+  }, [initialAuthMode, onClearInitialAuth]);
 
   // Smooth scroll-triggered reveal transitions across homepage sections
   useEffect(() => {
