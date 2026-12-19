@@ -5,7 +5,7 @@ import { api } from "../services/api";
 const TINTS = ["#0f2422", "#132038", "#231936", "#2b1e12", "#12262e"];
 const CATEGORIES = ["Race Update", "Achievement", "Challenge", "Tip"];
 
-export default function StoriesPanel({ user, onClose }) {
+export default function StoriesPanel({ user, onRequestAuth, onClose }) {
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -182,9 +182,29 @@ export default function StoriesPanel({ user, onClose }) {
           {loading ? (
             <p className="panel-empty">Loading stories…</p>
           ) : stories.length === 0 ? (
-            <p className="panel-empty">
-              No stories yet. {user ? "Publish the first racing story!" : "Sign in to share your story."}
-            </p>
+            <div className="panel-empty-card">
+              <div className="panel-empty-icon">
+                <Sparkle size={26} weight="duotone" />
+              </div>
+              <h3>No Community Stories Yet</h3>
+              <p>
+                {user
+                  ? "Be the first racer to share a victory, challenge, or typing tip."
+                  : "Sign in or create an account to publish stories and react to other racers."}
+              </p>
+              {user ? (
+                <button type="button" className="btn-start sm" onClick={() => setCreating(true)}>
+                  <Plus size={15} weight="bold" />
+                  <span>Post First Story</span>
+                </button>
+              ) : (
+                onRequestAuth && (
+                  <button type="button" className="btn-start sm" onClick={onRequestAuth}>
+                    <span>Sign In / Create Account</span>
+                  </button>
+                )
+              )}
+            </div>
           ) : (
             <div className="stories-grid">
               {stories.map((s, idx) => (

@@ -93,7 +93,7 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
                             style={{ width: `${Math.round(((20 - car.nitroKeys) / 12) * 100)}%` }}
                           />
                         </span>
-                        <strong>{car.nitroKeys}k</strong>
+                        <strong>{car.nitroKeys} keys</strong>
                       </div>
                     </div>
                   </div>

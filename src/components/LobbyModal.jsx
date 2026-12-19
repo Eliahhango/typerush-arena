@@ -122,24 +122,30 @@ export default function LobbyModal({
 
             {raceMode === "online" && (
               <div className="online-fields">
-                <input
-                  type="text"
-                  className="online-input"
-                  placeholder="Driver Name"
-                  maxLength={18}
-                  value={save.playerName || "ProDriver"}
-                  onChange={(e) => onChangePlayerName?.(e.target.value)}
-                  onKeyDown={(e) => e.stopPropagation()}
-                />
-                <input
-                  type="text"
-                  className="online-input code"
-                  placeholder="Enter Room Code"
-                  maxLength={6}
-                  value={roomCodeInput}
-                  onChange={(e) => onChangeRoomCode?.(e.target.value.toUpperCase())}
-                  onKeyDown={(e) => e.stopPropagation()}
-                />
+                <label className="online-field-col">
+                  <span>Driver Name</span>
+                  <input
+                    type="text"
+                    className="online-input"
+                    placeholder="Your driver name"
+                    maxLength={18}
+                    value={save.playerName || "ProDriver"}
+                    onChange={(e) => onChangePlayerName?.(e.target.value)}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
+                </label>
+                <label className="online-field-col">
+                  <span>Invitation Code</span>
+                  <input
+                    type="text"
+                    className="online-input code"
+                    placeholder="e.g. R7KQ"
+                    maxLength={6}
+                    value={roomCodeInput}
+                    onChange={(e) => onChangeRoomCode?.(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
+                </label>
               </div>
             )}
 
@@ -157,7 +163,7 @@ export default function LobbyModal({
           {/* Opponent Pace */}
           <div className="control-block">
             <div className="control-label-row">
-              <label>Opponent Pace</label>
+              <label>{raceMode === "online" ? "AI Fill Bot Pace" : "Opponent Pace"}</label>
               <span className="pace-hint">{activeDiff.range}</span>
             </div>
 
@@ -205,46 +211,48 @@ export default function LobbyModal({
             </div>
           </div>
 
-          {/* Story Passage */}
-          <div className="control-block">
-            <label htmlFor="passage-select">Story Passage</label>
-            <div className="select-wrap">
-              <span className="select-icon-left" aria-hidden="true">
-                {isRandomPassage ? <Shuffle size={16} weight="duotone" /> : <BookOpen size={16} weight="duotone" />}
-              </span>
-              <select
-                id="passage-select"
-                className="styled-select"
-                value={passageChoice}
-                onChange={(e) => onChangePassage(e.target.value)}
-              >
-                <option value="random">Random Story</option>
-                <option value="0">Tom &amp; Mark Rafting — Featured</option>
-                <option value="custom">Custom Text…</option>
-                {PASSAGES.slice(1).map((p, idx) => {
-                  const words = p.trim().split(/\s+/).length;
-                  return (
-                    <option key={idx + 1} value={String(idx + 1)}>
-                      {p.slice(0, 38)}… — {words} words
-                    </option>
-                  );
-                })}
-              </select>
-              <span className="select-icon-right" aria-hidden="true">
-                <CaretDown size={16} weight="bold" />
-              </span>
+          {/* Story Passage (Solo mode only — Online server syncs passage) */}
+          {raceMode === "solo" && (
+            <div className="control-block">
+              <label htmlFor="passage-select">Story Passage</label>
+              <div className="select-wrap">
+                <span className="select-icon-left" aria-hidden="true">
+                  {isRandomPassage ? <Shuffle size={16} weight="duotone" /> : <BookOpen size={16} weight="duotone" />}
+                </span>
+                <select
+                  id="passage-select"
+                  className="styled-select"
+                  value={passageChoice}
+                  onChange={(e) => onChangePassage(e.target.value)}
+                >
+                  <option value="random">Random Story</option>
+                  <option value="0">Tom &amp; Mark Rafting — Featured</option>
+                  <option value="custom">Custom Text…</option>
+                  {PASSAGES.slice(1).map((p, idx) => {
+                    const words = p.trim().split(/\s+/).length;
+                    return (
+                      <option key={idx + 1} value={String(idx + 1)}>
+                        {p.slice(0, 38)}… — {words} words
+                      </option>
+                    );
+                  })}
+                </select>
+                <span className="select-icon-right" aria-hidden="true">
+                  <CaretDown size={16} weight="bold" />
+                </span>
+              </div>
+              {passageChoice === "custom" && (
+                <textarea
+                  className="custom-passage-input"
+                  rows={2}
+                  placeholder="Paste or type your own sentence or paragraph (min 12 chars)…"
+                  value={customText}
+                  onChange={(e) => onChangeCustomText?.(e.target.value)}
+                  onKeyDown={(e) => e.stopPropagation()}
+                />
+              )}
             </div>
-            {passageChoice === "custom" && (
-              <textarea
-                className="custom-passage-input"
-                rows={2}
-                placeholder="Paste or type your own sentence or paragraph (min 12 chars)…"
-                value={customText}
-                onChange={(e) => onChangeCustomText?.(e.target.value)}
-                onKeyDown={(e) => e.stopPropagation()}
-              />
-            )}
-          </div>
+          )}
 
           {/* Unified Telemetry Strip */}
           <div className="telemetry-strip">

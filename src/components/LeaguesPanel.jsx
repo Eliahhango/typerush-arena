@@ -120,9 +120,9 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
                       {isMine && <span className="mp-tag me">YOUR LEAGUE</span>}
                     </div>
                     <small className="div-range">
-                      {d.maxPoints === Infinity
-                        ? `${d.minPoints.toLocaleString()}+ LP`
-                        : `${d.minPoints.toLocaleString()} – ${d.maxPoints.toLocaleString()} LP`}
+                      {d.maxPoints == null || !Number.isFinite(d.maxPoints)
+                        ? `${Number(d.minPoints || 0).toLocaleString()}+ LP`
+                        : `${Number(d.minPoints || 0).toLocaleString()} – ${Number(d.maxPoints).toLocaleString()} LP`}
                     </small>
                     <div className="div-count">{d.playerCount} racers</div>
                   </div>

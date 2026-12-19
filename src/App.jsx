@@ -58,8 +58,18 @@ export default function App() {
     setToken("");
     setUser(null);
     setShowProfile(false);
+    setShowStories(false);
+    setShowLeagues(false);
     setEnteredAsGuest(false);
     game.returnToLobby();
+  };
+
+  // Single exclusive panel switcher so modals never stack over each other
+  const openPanel = (panel) => {
+    game.setShowGarage(panel === "garage");
+    setShowStories(panel === "stories");
+    setShowLeagues(panel === "leagues");
+    setShowProfile(panel === "profile");
   };
 
   if (booting) {
@@ -90,10 +100,10 @@ export default function App() {
         soundOn={game.soundOn}
         user={user}
         onToggleSound={game.handleToggleSound}
-        onOpenGarage={() => game.setShowGarage(true)}
-        onOpenStories={() => setShowStories(true)}
-        onOpenLeagues={() => setShowLeagues(true)}
-        onOpenProfile={() => setShowProfile(true)}
+        onOpenGarage={() => openPanel("garage")}
+        onOpenStories={() => openPanel("stories")}
+        onOpenLeagues={() => openPanel("leagues")}
+        onOpenProfile={() => openPanel("profile")}
       />
 
       <main className="track-stage">
@@ -149,7 +159,14 @@ export default function App() {
         )}
 
         {showStories && (
-          <StoriesPanel user={user} onClose={() => setShowStories(false)} />
+          <StoriesPanel
+            user={user}
+            onRequestAuth={() => {
+              setShowStories(false);
+              setEnteredAsGuest(false);
+            }}
+            onClose={() => setShowStories(false)}
+          />
         )}
 
         {showLeagues && (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FlagCheckered,
   Users,
@@ -61,6 +61,27 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const shellRef = useRef(null);
+
+  // Smooth scroll-triggered reveal transitions across homepage sections
+  useEffect(() => {
+    const root = shellRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    const targets = root.querySelectorAll(".wp-reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { root, threshold: 0.14 }
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const openAuth = (mode) => {
     setError("");
@@ -87,7 +108,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
   };
 
   return (
-    <div className="wp-shell">
+    <div ref={shellRef} className="wp-shell">
       {/* Sticky Glass Header */}
       <header className="wp-header">
         <div className="wp-header-inner">
@@ -167,7 +188,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       </section>
 
       {/* Section 1: Racing */}
-      <section id="racing" className="wp-section">
+      <section id="racing" className="wp-section wp-reveal">
         <div className="wp-container wp-split">
           <div className="wp-media-frame">
             <img
@@ -206,7 +227,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       </section>
 
       {/* Section 2: Multiplayer */}
-      <section id="multiplayer" className="wp-section wp-section-alt">
+      <section id="multiplayer" className="wp-section wp-section-alt wp-reveal">
         <div className="wp-container wp-split wp-split-reverse">
           <div className="wp-split-copy">
             <h2>Create Races. Invite Friends. Compete.</h2>
@@ -271,7 +292,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       </section>
 
       {/* Section 3: How It Works */}
-      <section id="how-it-works" className="wp-section">
+      <section id="how-it-works" className="wp-section wp-reveal">
         <div className="wp-container">
           <div className="wp-section-head">
             <h2>How It Works</h2>
@@ -290,7 +311,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       </section>
 
       {/* Section 4: Competitive Progression */}
-      <section id="leagues" className="wp-competitive">
+      <section id="leagues" className="wp-competitive wp-reveal">
         <div className="wp-comp-media" aria-hidden="true">
           <img
             src="/images/grid-leagues.jpg"
@@ -344,7 +365,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       </section>
 
       {/* Section 5: Community */}
-      <section id="community" className="wp-section">
+      <section id="community" className="wp-section wp-reveal">
         <div className="wp-container">
           <div className="wp-section-head">
             <h2>Your Racing Journey, Shared.</h2>
@@ -383,7 +404,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       </section>
 
       {/* Final Call to Action */}
-      <section className="wp-closing">
+      <section className="wp-closing wp-reveal">
         <div className="wp-container wp-closing-box">
           <div className="wp-closing-copy">
             <h2>Ready on the Grid?</h2>

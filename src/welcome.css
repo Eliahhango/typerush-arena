@@ -78,7 +78,7 @@
   letter-spacing: -0.02em;
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 0;
 }
 
 .wp-brand-text.sm {
@@ -95,6 +95,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   color: #64748b;
+  margin-left: 7px;
 }
 
 .wp-nav-links {
@@ -278,7 +279,27 @@
   gap: 12px;
 }
 
+.wp-section,
+.wp-competitive,
+.wp-closing {
+  scroll-margin-top: 84px;
+}
+
+/* Smooth Scroll-Triggered Reveal & Premium CTA Light Sweep */
+.wp-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.2, 0.85, 0.25, 1), transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.wp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .wp-btn-cta {
+  position: relative;
+  overflow: hidden;
   height: 48px;
   padding: 0 24px;
   border-radius: 10px;
@@ -293,12 +314,49 @@
   gap: 9px;
   cursor: pointer;
   box-shadow: 0 12px 30px -10px rgba(45, 212, 191, 0.55);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.2s ease;
+}
+
+.wp-btn-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.48) 50%, transparent 80%);
+  transform: skewX(-20deg);
+  transition: left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wp-btn-cta:hover::after {
+  left: 145%;
 }
 
 .wp-btn-cta:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   filter: brightness(1.06);
+  box-shadow: 0 16px 36px -8px rgba(45, 212, 191, 0.65);
+}
+
+.wp-div-row {
+  transition: background 0.18s ease, padding-left 0.18s ease;
+}
+
+.wp-div-row:hover {
+  background: rgba(45, 212, 191, 0.06);
+  padding-left: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .wp-btn-cta::after {
+    display: none;
+  }
 }
 
 .wp-btn-secondary {
