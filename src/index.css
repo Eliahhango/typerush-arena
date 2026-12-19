@@ -3253,3 +3253,259 @@ kbd {
   font-weight: 800;
   letter-spacing: 0.06em;
 }
+
+/* ==========================================================================
+   VISUAL ASSET INTEGRATION — UNIFIED SCRIMS, SHOWROOM GARAGE & PREVIEWS
+   ========================================================================== */
+:root {
+  --scrim-card: linear-gradient(180deg, rgba(9, 13, 20, 0.42) 0%, rgba(9, 13, 20, 0.84) 100%);
+  --scrim-heavy: linear-gradient(90deg, rgba(13, 19, 29, 0.94) 0%, rgba(13, 19, 29, 0.72) 60%, rgba(13, 19, 29, 0.42) 100%);
+  --img-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Garage Showroom Photorealistic Vehicle Bays (VA-01 - VA-06) */
+.car-stage {
+  position: relative;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  padding: 0 !important;
+  overflow: hidden;
+  background: #080d15;
+  border: 1px solid var(--img-border);
+}
+
+.car-stage-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.car-card:hover .car-stage-photo {
+  transform: scale(1.045);
+}
+
+.car-stage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 13, 21, 0.12) 0%,
+    rgba(8, 13, 21, 0) 45%,
+    rgba(8, 13, 21, 0.55) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.car-card.equipped .car-stage {
+  border-color: rgba(45, 212, 191, 0.42);
+}
+
+/* Track Weather Environment Preview Cards (VA-07 - VA-09) */
+.theme-card-btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 52px;
+  padding: 10px 8px !important;
+  background: #0b111b !important;
+  border: 1px solid var(--img-border) !important;
+}
+
+.theme-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.55;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.theme-card-btn:hover .theme-card-bg {
+  opacity: 0.75;
+  transform: scale(1.06);
+}
+
+.theme-card-btn.active .theme-card-bg {
+  opacity: 0.85;
+}
+
+.theme-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-card);
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+
+.theme-card-btn.active {
+  border-color: rgba(45, 212, 191, 0.65) !important;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25), inset 0 1px 0 rgba(45, 212, 191, 0.22) !important;
+}
+
+.theme-card-btn.active .theme-card-scrim {
+  background: linear-gradient(180deg, rgba(10, 26, 28, 0.35) 0%, rgba(10, 26, 28, 0.78) 100%);
+}
+
+.theme-card-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f8fafc;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* Results Modal Podium Header Backdrop (VA-11) */
+.results-banner.is-podium {
+  position: relative;
+  overflow: hidden;
+  margin: -6px -6px 0;
+  padding: 14px 14px 18px;
+  border-radius: 12px 12px 0 0;
+}
+
+.results-podium-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.results-podium-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% center;
+  opacity: 0.36;
+  display: block;
+}
+
+.results-podium-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-heavy);
+}
+
+.results-banner.is-podium .results-banner-left,
+.results-banner.is-podium .results-banner-actions {
+  position: relative;
+  z-index: 2;
+}
+
+/* Leagues Modal Subtle Header Backdrop (VA-14 Reuse) */
+.panel-head.is-leagues-head {
+  position: relative;
+  overflow: hidden;
+}
+
+.panel-head-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.panel-head-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.22;
+  display: block;
+}
+
+.panel-head-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-heavy);
+}
+
+.panel-head.is-leagues-head > *:not(.panel-head-media) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Profile Equipped Vehicle Showroom Badge (VIS-007) */
+.profile-car-badge {
+  position: relative;
+  width: 118px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--img-border);
+  background: #080d15;
+  flex-shrink: 0;
+}
+
+.profile-car-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+  display: block;
+}
+
+.profile-car-badge span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: linear-gradient(180deg, transparent, rgba(7, 11, 18, 0.92));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Full-screen Boot Loader Ambient Backdrop (VIS-006) */
+.loader-overlay.is-boot-stage {
+  overflow: hidden;
+}
+
+.loader-boot-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.loader-boot-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.14;
+  filter: blur(8px) scale(1.06);
+  display: block;
+}
+
+.loader-overlay.is-boot-stage .loader-card {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .profile-car-badge {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-stage-photo,
+  .theme-card-bg {
+    transition: none;
+  }
+  .car-card:hover .car-stage-photo,
+  .theme-card-btn:hover .theme-card-bg {
+    transform: none;
+  }
+}

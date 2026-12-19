@@ -19,113 +19,34 @@ function normalizeRoute(path) {
   return "/";
 }
 
-export default function App() {
-  const [route, setRoute] = useState(() => normalizeRoute(window.location.pathname));
-  const [booting, setBooting] = useState(true);
-  const [user, setUser] = useState(null);
-  const [pendingAuthModal, setPendingAuthModal] = useState(null);
-
+function ArenaShell({ isDemoRoute, user, onUserUpdated, onNavigate, onLogout, onDemoRequestAuth }) {
   const [showStories, setShowStories] = useState(false);
   const [showLeagues, setShowLeagues] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
-  const game = useRaceEngine();
+  const externalModalOpen = !isDemoRoute && (showStories || showLeagues || showProfile);
 
-  const navigate = useCallback(
-    (to, { replace = false } = {}) => {
-      const target = normalizeRoute(to);
-      if (window.location.pathname !== target) {
-        if (replace) window.history.replaceState({}, "", target);
-        else window.history.pushState({}, "", target);
-      }
-      setRoute(target);
-      // Cleanly reset active modals & racing state when leaving /demo or switching route
-      game.setShowGarage(false);
-      setShowStories(false);
-      setShowLeagues(false);
-      setShowProfile(false);
-      if (target === "/") {
-        game.returnToLobby();
-      } else if (target === "/demo") {
-        game.setRaceMode("solo");
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-
-  // Handle unknown routes on initial load & browser Back/Forward (popstate)
-  useEffect(() => {
-    const initial = normalizeRoute(window.location.pathname);
-    if (window.location.pathname !== initial) {
-      window.history.replaceState({}, "", initial);
-      setRoute(initial);
-    }
-    if (initial === "/demo") {
-      game.setRaceMode("solo");
-    }
-
-    const onPopState = () => {
-      const next = normalizeRoute(window.location.pathname);
-      setRoute(next);
-      game.setShowGarage(false);
-      setShowStories(false);
-      setShowLeagues(false);
-      setShowProfile(false);
-      if (next === "/") {
-        game.returnToLobby();
-      } else if (next === "/demo") {
-        game.setRaceMode("solo");
-      }
-    };
-
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Check existing session token on initial boot
-  useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setBooting(false);
-      return;
-    }
-    api
-      .me()
-      .then((res) => {
-        if (res?.user) {
-          setUser(res.user);
-          game.handleSetPlayerName(res.user.username);
-        }
-      })
-      .catch(() => {
-        setToken("");
-      })
-      .finally(() => {
-        setTimeout(() => setBooting(false), 320);
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleAuthenticated = (authedUser) => {
-    setUser(authedUser);
-    setPendingAuthModal(null);
-    game.handleSetPlayerName(authedUser.username);
-    if (route === "/demo") {
-      navigate("/", { replace: true });
-    }
-  };
-
-  const handleLogout = () => {
-    setToken("");
-    setUser(null);
-    setShowProfile(false);
+  const closeExternalModals = useCallback(() => {
     setShowStories(false);
     setShowLeagues(false);
-    game.returnToLobby();
-    navigate("/");
-  };
+    setShowProfile(false);
+  }, []);
+
+  const game = useRaceEngine({
+    user: isDemoRoute ? null : user,
+    isDemo: isDemoRoute,
+    onUserUpdated,
+    anyModalOpen: externalModalOpen,
+    onCloseModals: closeExternalModals
+  });
+
+  useEffect(() => {
+    if (isDemoRoute) {
+      game.setRaceMode("solo");
+      closeExternalModals();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemoRoute]);
 
   const openPanel = (panel) => {
     game.setShowGarage(panel === "garage");
@@ -134,31 +55,7 @@ export default function App() {
     setShowProfile(panel === "profile");
   };
 
-  const handleDemoRequestAuth = (mode = "register") => {
-    setPendingAuthModal(mode);
-    navigate("/");
-  };
-
-  if (booting) {
-    return <LoadingOverlay stage="boot" />;
-  }
-
-  const isDemoRoute = route === "/demo";
-
-  // Dedicated Homepage at `/` for unauthenticated visitors
-  if (!isDemoRoute && !user) {
-    return (
-      <WelcomePage
-        initialAuthMode={pendingAuthModal}
-        onClearInitialAuth={() => setPendingAuthModal(null)}
-        onAuthenticated={handleAuthenticated}
-        onGuestPlay={() => navigate("/demo")}
-      />
-    );
-  }
-
-  const anyModalOpen =
-    (!isDemoRoute && (showStories || showLeagues || showProfile)) || game.showGarage;
+  const anyModalOpen = externalModalOpen || game.showGarage;
 
   return (
     <div className="app-shell">
@@ -173,8 +70,12 @@ export default function App() {
         elapsedSec={game.elapsedSec}
         soundOn={game.soundOn}
         user={isDemoRoute ? null : user}
-        onGoHome={() => navigate("/")}
-        onDemoSignUp={() => handleDemoRequestAuth("register")}
+        onGoHome={() => {
+          game.returnToLobby();
+          closeExternalModals();
+          onNavigate("/");
+        }}
+        onDemoSignUp={() => onDemoRequestAuth("register")}
         onToggleSound={game.handleToggleSound}
         onOpenGarage={() => openPanel("garage")}
         onOpenStories={() => openPanel("stories")}
@@ -238,7 +139,7 @@ export default function App() {
         {!isDemoRoute && showStories && (
           <StoriesPanel
             user={user}
-            onRequestAuth={() => handleDemoRequestAuth("register")}
+            onRequestAuth={() => onDemoRequestAuth("register")}
             onClose={() => setShowStories(false)}
           />
         )}
@@ -246,7 +147,7 @@ export default function App() {
         {!isDemoRoute && showLeagues && (
           <LeaguesPanel
             user={user}
-            onUserUpdated={setUser}
+            onUserUpdated={onUserUpdated}
             onClose={() => setShowLeagues(false)}
           />
         )}
@@ -254,7 +155,11 @@ export default function App() {
         {!isDemoRoute && showProfile && (
           <ProfilePanel
             user={user}
-            onLogout={handleLogout}
+            onLogout={() => {
+              game.returnToLobby();
+              closeExternalModals();
+              onLogout();
+            }}
             onClose={() => setShowProfile(false)}
           />
         )}
@@ -301,5 +206,113 @@ export default function App() {
         onFocusTicker={() => game.hiddenInputRef.current?.focus()}
       />
     </div>
+  );
+}
+
+export default function App() {
+  const [route, setRoute] = useState(() => normalizeRoute(window.location.pathname));
+  const [booting, setBooting] = useState(true);
+  const [user, setUser] = useState(null);
+  const [pendingAuthModal, setPendingAuthModal] = useState(null);
+
+  const navigate = useCallback((to, { replace = false } = {}) => {
+    const target = normalizeRoute(to);
+    if (window.location.pathname !== target) {
+      if (replace) window.history.replaceState({}, "", target);
+      else window.history.pushState({}, "", target);
+    }
+    setRoute(target);
+  }, []);
+
+  useEffect(() => {
+    const initial = normalizeRoute(window.location.pathname);
+    if (window.location.pathname !== initial) {
+      window.history.replaceState({}, "", initial);
+      setRoute(initial);
+    }
+
+    const onPopState = () => {
+      setRoute(normalizeRoute(window.location.pathname));
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      setBooting(false);
+      return;
+    }
+    api
+      .me()
+      .then((res) => {
+        if (res?.user) {
+          setUser(res.user);
+        }
+      })
+      .catch(() => {
+        setToken("");
+      })
+      .finally(() => {
+        setTimeout(() => setBooting(false), 320);
+      });
+  }, []);
+
+  const handleAuthenticated = (authedUser) => {
+    setUser(authedUser);
+    setPendingAuthModal(null);
+    if (route === "/demo") {
+      navigate("/", { replace: true });
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      if (getToken()) {
+        await api.logout();
+      }
+    } catch {
+      // ignore network failure on logout; still clear local session
+    } finally {
+      setToken("");
+      setUser(null);
+      navigate("/");
+    }
+  };
+
+  const handleDemoRequestAuth = (mode = "register") => {
+    setPendingAuthModal(mode);
+    navigate("/");
+  };
+
+  if (booting) {
+    return <LoadingOverlay stage="boot" />;
+  }
+
+  const isDemoRoute = route === "/demo";
+
+  if (!isDemoRoute && !user) {
+    return (
+      <WelcomePage
+        initialAuthMode={pendingAuthModal}
+        onClearInitialAuth={() => setPendingAuthModal(null)}
+        onAuthenticated={handleAuthenticated}
+        onGuestPlay={() => navigate("/demo")}
+      />
+    );
+  }
+
+  return (
+    <ArenaShell
+      key={isDemoRoute ? "demo" : `user-${user?.id || "anon"}`}
+      isDemoRoute={isDemoRoute}
+      user={user}
+      onUserUpdated={setUser}
+      onNavigate={navigate}
+      onLogout={handleLogout}
+      onDemoRequestAuth={handleDemoRequestAuth}
+    />
   );
 }

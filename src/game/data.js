@@ -33,6 +33,7 @@ export const CARS = [
     flameColor: "#fb923c",
     pitchMult: 1.0,
     style: "coupe",
+    image: "/images/cars/coral_gt.webp",
     desc: "Agile street coupe tuned for crisp wet-road launches."
   },
   {
@@ -52,6 +53,7 @@ export const CARS = [
     flameColor: "#38bdf8",
     pitchMult: 0.86,
     style: "muscle",
+    image: "/images/cars/azure_bolt.webp",
     desc: "Deep cobalt muscle chassis built for midnight highways."
   },
   {
@@ -71,6 +73,7 @@ export const CARS = [
     flameColor: "#f472b6",
     pitchMult: 1.12,
     style: "sport",
+    image: "/images/cars/violet_drift.webp",
     desc: "Low-slung tuner coupe with aggressive rear aero wing."
   },
   {
@@ -90,6 +93,7 @@ export const CARS = [
     flameColor: "#34d399",
     pitchMult: 1.05,
     style: "sport",
+    image: "/images/cars/emerald_viper.webp",
     desc: "Razor-sharp emerald chassis that slices through the rain."
   },
   {
@@ -109,6 +113,7 @@ export const CARS = [
     flameColor: "#facc15",
     pitchMult: 1.18,
     style: "super",
+    image: "/images/cars/sunset_fury.webp",
     desc: "Wedge-shaped exotic supercar with twin turbo intake styling."
   },
   {
@@ -128,6 +133,7 @@ export const CARS = [
     flameColor: "#38bdf8",
     pitchMult: 1.28,
     style: "hyper",
+    image: "/images/cars/phantom_x.webp",
     desc: "Carbon-trimmed hypercar engineered for typing legends."
   }
 ];
@@ -166,6 +172,7 @@ export const THEMES = {
   rainy: {
     id: "rainy",
     label: "Rainy Night",
+    previewImage: "/images/themes/rainy.webp",
     skyTop: "#0c1f33",
     skyMid: "#1d4568",
     skyBot: "#3b6e91",
@@ -186,6 +193,7 @@ export const THEMES = {
   sunset: {
     id: "sunset",
     label: "Sunset",
+    previewImage: "/images/themes/sunset.webp",
     skyTop: "#1f1638",
     skyMid: "#7c3054",
     skyBot: "#ee7b54",
@@ -206,6 +214,7 @@ export const THEMES = {
   neon: {
     id: "neon",
     label: "Neon City",
+    previewImage: "/images/themes/neon.webp",
     skyTop: "#060b19",
     skyMid: "#111834",
     skyBot: "#1c2d54",

@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { X, Check, LockSimple, Money, Garage, Trophy } from "@phosphor-icons/react";
 import { CARS } from "../game/data";
 import { ACHIEVEMENTS } from "../game/achievements";
 import CarPreview from "./CarPreview";
 
 export default function GarageModal({ save, onBuy, onEquip, onClose }) {
+  const [failedImgs, setFailedImgs] = useState({});
   return (
     <div className="overlay" onClick={onClose}>
       <section
@@ -63,8 +65,26 @@ export default function GarageModal({ save, onBuy, onEquip, onClose }) {
                 >
                   <div>
                     <div className="car-stage">
-                      <div className="car-glow" style={{ background: car.body }} />
-                      <CarPreview car={car} width={132} height={54} />
+                      {car.image && !failedImgs[car.id] ? (
+                        <>
+                          <img
+                            src={car.image}
+                            alt={`${car.name} — ${car.tier} tier racing vehicle`}
+                            width={640}
+                            height={360}
+                            loading="lazy"
+                            decoding="async"
+                            className="car-stage-photo"
+                            onError={() => setFailedImgs((prev) => ({ ...prev, [car.id]: true }))}
+                          />
+                          <div className="car-stage-vignette" aria-hidden="true" />
+                        </>
+                      ) : (
+                        <>
+                          <div className="car-glow" style={{ background: car.body }} />
+                          <CarPreview car={car} width={132} height={54} />
+                        </>
+                      )}
                     </div>
 
                     <div className="car-name-row">

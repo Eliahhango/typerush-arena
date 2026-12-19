@@ -75,6 +75,7 @@ export const api = {
   health: () => request("/health", { auth: false }),
   register: (payload) => request("/api/auth/register", { method: "POST", body: payload, auth: false }),
   login: (payload) => request("/api/auth/login", { method: "POST", body: payload, auth: false }),
+  logout: () => request("/api/auth/logout", { method: "POST" }),
   me: () => request("/api/auth/me"),
   buyCar: (carId) => request("/api/garage/buy", { method: "POST", body: { carId } }),
   equipCar: (carId) => request("/api/garage/equip", { method: "POST", body: { carId } }),

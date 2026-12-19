@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { X, Trophy, Lightning, Target, SignOut, UserCircle } from "@phosphor-icons/react";
 import { api } from "../services/api";
+import { CARS } from "../game/data";
 
 export default function ProfilePanel({ user, onLogout, onClose }) {
   const [history, setHistory] = useState([]);
@@ -13,6 +14,7 @@ export default function ProfilePanel({ user, onLogout, onClose }) {
   }, [user]);
 
   if (!user) return null;
+  const equippedCar = CARS.find((c) => c.id === user.equippedCar) || CARS[0];
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -34,6 +36,19 @@ export default function ProfilePanel({ user, onLogout, onClose }) {
           </div>
 
           <div className="panel-head-actions">
+            {equippedCar?.image && (
+              <div className="profile-car-badge" title={`Equipped: ${equippedCar.name}`}>
+                <img
+                  src={equippedCar.image}
+                  alt={equippedCar.name}
+                  width={640}
+                  height={360}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span>{equippedCar.name}</span>
+              </div>
+            )}
             <button type="button" className="btn-ghost sm" onClick={onLogout}>
               <SignOut size={15} weight="duotone" /> Sign Out
             </button>

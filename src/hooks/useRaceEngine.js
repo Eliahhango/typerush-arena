@@ -5,7 +5,7 @@ import { soundEngine } from "../game/audio";
 import { RaceRenderer } from "../game/renderer";
 import { api, getToken } from "../services/api";
 
-const SAVE_KEY = "typerush_save_v1";
+const DEMO_SAVE_KEY = "typerush_demo_v1";
 const PROD_WS_FALLBACK = "wss://typerush-arena-backend-production.up.railway.app";
 
 function getWsUrl() {
@@ -28,12 +28,12 @@ const WS_URL = getWsUrl();
 const NITRO_KEYS_NEEDED = 18;
 const NITRO_DURATION_SEC = 2.6;
 
-function loadSave() {
-  const defaults = {
-    cash: 999999999,
+function getDefaultDemoSave() {
+  return {
+    cash: 1500,
     xp: 0,
-    isPro: true,
-    playerName: "ProDriver",
+    isPro: false,
+    playerName: "Guest Driver",
     ownedCars: ["coral_gt"],
     equippedCar: "coral_gt",
     achievements: [],
@@ -42,19 +42,39 @@ function loadSave() {
     wins: 0,
     races: 0
   };
+}
+
+function loadDemoSave() {
+  const defaults = getDefaultDemoSave();
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(DEMO_SAVE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
       ...defaults,
       ...parsed,
-      // Keep Pro Membership enabled in testing mode
-      isPro: true
+      isPro: false
     };
   } catch {
     return defaults;
   }
+}
+
+function userToSave(user, prevHistory = []) {
+  if (!user) return getDefaultDemoSave();
+  return {
+    cash: Number.isFinite(user.cash) ? user.cash : 1500,
+    xp: Number.isFinite(user.xp) ? user.xp : 0,
+    isPro: Boolean(user.isPro),
+    playerName: user.username || "Driver",
+    ownedCars: Array.isArray(user.ownedCars) && user.ownedCars.length ? user.ownedCars : ["coral_gt"],
+    equippedCar: user.equippedCar || "coral_gt",
+    achievements: Array.isArray(user.achievements) ? user.achievements : [],
+    history: prevHistory,
+    bestWpm: Number(user.stats?.bestWpm || 0),
+    wins: Number(user.stats?.wins || 0),
+    races: Number(user.stats?.races || 0)
+  };
 }
 
 export function getDriverLevel(xp = 0) {
@@ -126,8 +146,14 @@ function computePlaces(racers) {
   return sorted;
 }
 
-export function useRaceEngine() {
-  const [save, setSave] = useState(loadSave);
+export function useRaceEngine({
+  user = null,
+  isDemo = false,
+  onUserUpdated = null,
+  anyModalOpen = false,
+  onCloseModals = null
+} = {}) {
+  const [save, setSave] = useState(() => (!isDemo && user ? userToSave(user) : loadDemoSave()));
   const [difficulty, setDifficulty] = useState("medium");
   const [theme, setTheme] = useState("rainy");
   const [passageChoice, setPassageChoice] = useState("random");
@@ -199,13 +225,28 @@ export function useRaceEngine() {
   });
 
   useEffect(() => {
+    if (!isDemo && user) {
+      setSave((prev) => userToSave(user, prev.history));
+      const car = getCarById(user.equippedCar || "coral_gt");
+      const player = simRef.current.racers.find((r) => r.isPlayer);
+      if (player) {
+        player.car = car;
+        player.carName = car.name;
+      }
+    } else if (isDemo) {
+      setSave(loadDemoSave());
+    }
+  }, [user, isDemo]);
+
+  useEffect(() => {
     saveRef.current = save;
+    if (!isDemo) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+      localStorage.setItem(DEMO_SAVE_KEY, JSON.stringify(save));
     } catch {
       // ignore storage quota errors
     }
-  }, [save]);
+  }, [save, isDemo]);
 
   useEffect(() => {
     simRef.current.theme = theme;
@@ -397,6 +438,7 @@ export function useRaceEngine() {
         carName: r.carName,
         isPlayer: r.isPlayer,
         progress: r.progress,
+        finishTime: r.finishTime,
         wpm: r.isPlayer ? finalWpm : r.currentWpm
       }))
     };
@@ -412,37 +454,36 @@ export function useRaceEngine() {
       );
     };
 
-    // Persist real race stats & league points to backend when authenticated
-    if (getToken()) {
+    // Persist real race stats & league points to backend when authenticated (never in /demo)
+    if (!isDemo && user && getToken()) {
       api
         .recordRace({
           place,
           wpm: finalWpm,
           accuracy,
           timeSec: sim.elapsedSec,
-          earned,
-          xpEarned,
           maxStreak: sim.maxStreak,
           isOnline: Boolean(sim.isOnline),
           roomCode: activeRoomCode || null
         })
         .then((res) => {
-          if (res?.league) {
-            finalize({
-              ...payload,
-              leagueDelta: res.league.leagueDelta,
-              promoted: res.league.promoted,
-              newDivision: res.league.newDivision
-            });
-          } else {
-            finalize(payload);
+          if (res?.user) {
+            onUserUpdated?.(res.user);
           }
+          finalize({
+            ...payload,
+            earned: typeof res?.earned === "number" ? res.earned : payload.earned,
+            xpEarned: typeof res?.xpEarned === "number" ? res.xpEarned : payload.xpEarned,
+            leagueDelta: res?.league?.leagueDelta ?? null,
+            promoted: Boolean(res?.league?.promoted),
+            newDivision: res?.league?.newDivision || ""
+          });
         })
         .catch(() => finalize(payload));
     } else {
       finalize(payload);
     }
-  }, [activeRoomCode]);
+  }, [activeRoomCode, isDemo, onUserUpdated, user]);
 
   const applyOnlineRoom = useCallback((room) => {
     const sim = simRef.current;
@@ -974,7 +1015,13 @@ export function useRaceEngine() {
     const onKeyDown = (e) => {
       const sim = simRef.current;
 
-      if (e.key === "Enter" && !showGarage) {
+      const isTypingTarget = Boolean(
+        e.target &&
+          typeof e.target.closest === "function" &&
+          e.target.closest("input, textarea, select, button, a, [contenteditable]")
+      );
+
+      if (e.key === "Enter" && !showGarage && !anyModalOpen && !isTypingTarget) {
         if (sim.phase === "lobby" || sim.phase === "finished") {
           e.preventDefault();
           startNewRace();
@@ -983,8 +1030,9 @@ export function useRaceEngine() {
       }
 
       if (e.key === "Escape") {
-        if (showGarage) {
+        if (showGarage || anyModalOpen) {
           setShowGarage(false);
+          onCloseModals?.();
           return;
         }
         if (sim.phase === "racing" || sim.phase === "countdown") {
@@ -1083,7 +1131,7 @@ export function useRaceEngine() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [finishRace, pushCallout, returnToLobby, showGarage, startNewRace, triggerNitro]);
+  }, [anyModalOpen, finishRace, onCloseModals, pushCallout, returnToLobby, showGarage, startNewRace, triggerNitro]);
 
   const handleToggleSound = () => {
     const next = !soundOn;
@@ -1100,12 +1148,36 @@ export function useRaceEngine() {
     }
   };
 
-  const handleEquipCar = (carId) => {
+  const handleEquipCar = async (carId) => {
+    if (!isDemo && user && getToken()) {
+      try {
+        const res = await api.equipCar(carId);
+        if (res?.user) {
+          onUserUpdated?.(res.user);
+          syncPlayerCar(res.user.equippedCar || carId);
+        }
+      } catch (err) {
+        console.error("Failed to equip car:", err);
+      }
+      return;
+    }
     setSave((prev) => ({ ...prev, equippedCar: carId }));
     syncPlayerCar(carId);
   };
 
-  const handleBuyCar = (car) => {
+  const handleBuyCar = async (car) => {
+    if (!isDemo && user && getToken()) {
+      try {
+        const res = await api.buyCar(car.id);
+        if (res?.user) {
+          onUserUpdated?.(res.user);
+          syncPlayerCar(res.user.equippedCar || car.id);
+        }
+      } catch (err) {
+        console.error("Failed to purchase car:", err);
+      }
+      return;
+    }
     setSave((prev) => {
       if (prev.cash < car.price || prev.ownedCars.includes(car.id)) return prev;
       syncPlayerCar(car.id);

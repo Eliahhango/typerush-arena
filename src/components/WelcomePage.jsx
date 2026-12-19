@@ -161,10 +161,13 @@ export default function WelcomePage({
       <section id="top" className="wp-hero" aria-label="Introduction">
         <div className="wp-hero-media" aria-hidden="true">
           <img
-            src="/images/hero-highway.jpg"
+            src="/images/hero-highway.webp"
             alt=""
+            width={1344}
+            height={756}
             className="wp-hero-img"
             loading="eager"
+            fetchPriority="high"
             decoding="async"
           />
           <div className="wp-hero-scrim" />
@@ -208,8 +211,10 @@ export default function WelcomePage({
         <div className="wp-container wp-split">
           <div className="wp-media-frame">
             <img
-              src="/images/track-physics.jpg"
+              src="/images/track-physics.webp"
               alt="Sports car accelerating down a rain-lit night race circuit"
+              width={1344}
+              height={756}
               loading="lazy"
               decoding="async"
             />
@@ -330,8 +335,10 @@ export default function WelcomePage({
       <section id="leagues" className="wp-competitive wp-reveal">
         <div className="wp-comp-media" aria-hidden="true">
           <img
-            src="/images/grid-leagues.jpg"
+            src="/images/grid-leagues.webp"
             alt=""
+            width={1344}
+            height={756}
             loading="lazy"
             decoding="async"
           />
@@ -422,6 +429,18 @@ export default function WelcomePage({
       {/* Final Call to Action */}
       <section className="wp-closing wp-reveal">
         <div className="wp-container wp-closing-box">
+          <div className="wp-closing-media" aria-hidden="true">
+            <img
+              src="/images/closing-grid.webp"
+              alt=""
+              width={1280}
+              height={548}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="wp-closing-scrim" />
+          </div>
+
           <div className="wp-closing-copy">
             <h2>Ready on the Grid?</h2>
             <p>Create your account and start competing today.</p>

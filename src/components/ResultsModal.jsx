@@ -84,7 +84,20 @@ export default function ResultsModal({ results, onRaceAgain, onOpenGarage, onRet
 
         <div className="results-inner">
           {/* Header */}
-          <header className="results-banner">
+          <header className={`results-banner ${place <= 3 ? "is-podium" : ""}`}>
+            {place <= 3 && (
+              <div className="results-podium-media" aria-hidden="true">
+                <img
+                  src="/images/results-podium.webp"
+                  alt=""
+                  width={960}
+                  height={411}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="results-podium-scrim" />
+              </div>
+            )}
             <div className="results-banner-left">
               <div className="podium-badge">
                 <FlagCheckered size={22} weight="duotone" />

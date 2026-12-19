@@ -72,7 +72,22 @@ export default function LoadingOverlay({ stage = "boot", detail = "", inline = f
   }
 
   return (
-    <div className={inline ? "loader-inline" : "loader-overlay"} role="status" aria-live="polite">
+    <div
+      className={`${inline ? "loader-inline" : "loader-overlay"} ${!inline && stage === "boot" ? "is-boot-stage" : ""}`}
+      role="status"
+      aria-live="polite"
+    >
+      {!inline && stage === "boot" && (
+        <div className="loader-boot-bg" aria-hidden="true">
+          <img
+            src="/images/hero-highway.webp"
+            alt=""
+            width={1344}
+            height={756}
+            decoding="async"
+          />
+        </div>
+      )}
       <div className="loader-card">
         <div className="loader-lights" aria-hidden="true">
           <span className="ll-dot on red" />

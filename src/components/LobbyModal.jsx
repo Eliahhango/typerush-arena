@@ -207,11 +207,26 @@ export default function LobbyModal({
                     type="button"
                     role="radio"
                     aria-checked={isActive}
-                    className={`seg-btn row ${isActive ? "active" : ""}`}
+                    className={`seg-btn row theme-card-btn ${isActive ? "active" : ""}`}
                     onClick={() => onChangeTheme(t.id)}
                   >
-                    <Icon size={16} weight="duotone" />
-                    <span>{t.label}</span>
+                    {t.previewImage && (
+                      <img
+                        src={t.previewImage}
+                        alt=""
+                        aria-hidden="true"
+                        width={480}
+                        height={206}
+                        loading="lazy"
+                        decoding="async"
+                        className="theme-card-bg"
+                      />
+                    )}
+                    <span className="theme-card-scrim" aria-hidden="true" />
+                    <span className="theme-card-label">
+                      <Icon size={16} weight="duotone" />
+                      <span>{t.label}</span>
+                    </span>
                   </button>
                 );
               })}

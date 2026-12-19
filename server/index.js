@@ -53,12 +53,60 @@ function randomRoomCode() {
   return randomId("RM").slice(3, 7).toUpperCase();
 }
 
-function sendJson(res, status, data) {
+const ALLOWED_ORIGINS = new Set(
+  [
+    "https://typerush-arena.vercel.app",
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:4173",
+    "http://localhost:4173",
+    ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(",") : []),
+    process.env.FRONTEND_URL
+  ]
+    .map((o) => String(o || "").trim().replace(/\/$/, ""))
+    .filter(Boolean)
+);
+
+const rateBuckets = new Map();
+const lastRaceAtByUser = new Map();
+
+function getClientIp(req) {
+  const fwd = req.headers["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd.trim()) return fwd.split(",")[0].trim();
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function checkRateLimit(bucketKey, limit, windowMs) {
+  const now = Date.now();
+  let entry = rateBuckets.get(bucketKey);
+  if (!entry || entry.resetAt <= now) {
+    entry = { count: 0, resetAt: now + windowMs };
+    rateBuckets.set(bucketKey, entry);
+  }
+  entry.count += 1;
+  return entry.count <= limit;
+}
+
+function getCorsHeaders(req) {
+  const origin = String(req.headers.origin || "").replace(/\/$/, "");
+  const headers = {
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,Authorization",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  };
+  if (origin && (ALLOWED_ORIGINS.has(origin) || origin.endsWith(".vercel.app"))) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Vary"] = "Origin";
+  }
+  return headers;
+}
+
+function sendJson(req, res, status, data) {
   res.writeHead(status, {
     "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type,Authorization"
+    ...getCorsHeaders(req)
   });
   res.end(JSON.stringify(data));
 }
@@ -89,12 +137,19 @@ function findUserById(uid) {
   return getDb().users.find((u) => u.id === uid) || null;
 }
 
+function findUserFromToken(token) {
+  const verified = verifyToken(token);
+  if (!verified) return null;
+  const user = findUserById(verified.uid);
+  if (!user) return null;
+  if ((user.tokenVersion || 0) !== (verified.tv || 0)) return null;
+  return user;
+}
+
 function getAuthedUser(req) {
   const token = extractBearer(req);
   if (!token) return null;
-  const uid = verifyToken(token);
-  if (!uid) return null;
-  return findUserById(uid);
+  return findUserFromToken(token);
 }
 
 function applyRaceResultToUser(user, { place, wpm, accuracy, maxStreak, earned, xpEarned, isOnline }) {
@@ -138,22 +193,21 @@ function applyRaceResultToUser(user, { place, wpm, accuracy, maxStreak, earned, 
 
 // ---------- REST API Router ----------
 async function handleHttp(req, res) {
+  const json = (status, data) => sendJson(req, res, status, data);
+
   if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type,Authorization"
-    });
+    res.writeHead(204, getCorsHeaders(req));
     res.end();
     return;
   }
 
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const pathname = url.pathname;
+  const ip = getClientIp(req);
 
   try {
     if (pathname === "/health" && req.method === "GET") {
-      return sendJson(res, 200, {
+      return json(200, {
         ok: true,
         rooms: rooms.size,
         players: Array.from(rooms.values()).reduce((sum, r) => sum + r.players.size, 0),
@@ -163,34 +217,39 @@ async function handleHttp(req, res) {
 
     // ---- Auth ----
     if (pathname === "/api/auth/register" && req.method === "POST") {
+      if (!checkRateLimit(`auth_reg:${ip}`, 15, 15 * 60 * 1000)) {
+        return json(429, { error: "Too many registration attempts. Please try again later." });
+      }
       const body = await readBody(req);
       const username = String(body.username || "").trim();
       const email = String(body.email || "").trim().toLowerCase();
       const password = String(body.password || "");
 
       if (username.length < 2 || username.length > 20 || !/^[a-zA-Z0-9_ -]+$/.test(username)) {
-        return sendJson(res, 400, { error: "Username must be 2-20 letters, numbers, spaces, _ or -." });
+        return json(400, { error: "Username must be 2-20 letters, numbers, spaces, _ or -." });
       }
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return sendJson(res, 400, { error: "Please enter a valid email address." });
+        return json(400, { error: "Please enter a valid email address." });
       }
       if (password.length < 6) {
-        return sendJson(res, 400, { error: "Password must be at least 6 characters." });
+        return json(400, { error: "Password must be at least 6 characters." });
       }
 
       const db = getDb();
       if (db.users.some((u) => u.email === email)) {
-        return sendJson(res, 409, { error: "An account with that email already exists." });
+        return json(409, { error: "An account with that email already exists." });
       }
       if (db.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-        return sendJson(res, 409, { error: "That username is already taken." });
+        return json(409, { error: "That username is already taken." });
       }
 
+      const passwordHash = await hashPassword(password);
       const user = {
         id: randomId("usr"),
         username,
         email,
-        passwordHash: hashPassword(password),
+        passwordHash,
+        tokenVersion: 0,
         isPro: false,
         cash: 1500,
         xp: 0,
@@ -207,83 +266,120 @@ async function handleHttp(req, res) {
       db.users.push(user);
       scheduleSave();
 
-      const token = signToken(user.id);
-      return sendJson(res, 201, { token, user: sanitizeUser(user) });
+      const token = signToken(user.id, user.tokenVersion);
+      return json(201, { token, user: sanitizeUser(user) });
     }
 
     if (pathname === "/api/auth/login" && req.method === "POST") {
+      if (!checkRateLimit(`auth_login:${ip}`, 15, 15 * 60 * 1000)) {
+        return json(429, { error: "Too many login attempts. Please wait a few minutes." });
+      }
       const body = await readBody(req);
       const identifier = String(body.email || body.username || "").trim().toLowerCase();
       const password = String(body.password || "");
       if (!identifier || !password) {
-        return sendJson(res, 400, { error: "Email/username and password are required." });
+        return json(400, { error: "Email/username and password are required." });
       }
 
       const user = getDb().users.find(
         (u) => u.email === identifier || u.username.toLowerCase() === identifier
       );
-      if (!user || !verifyPassword(password, user.passwordHash)) {
-        return sendJson(res, 401, { error: "Invalid credentials. Check your email/username and password." });
+      if (!user || !(await verifyPassword(password, user.passwordHash))) {
+        return json(401, { error: "Invalid credentials. Check your email/username and password." });
       }
 
-      const token = signToken(user.id);
-      return sendJson(res, 200, { token, user: sanitizeUser(user) });
+      const token = signToken(user.id, user.tokenVersion || 0);
+      return json(200, { token, user: sanitizeUser(user) });
+    }
+
+    if (pathname === "/api/auth/logout" && req.method === "POST") {
+      const user = getAuthedUser(req);
+      if (!user) return json(401, { error: "Unauthorized" });
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+      scheduleSave();
+      return json(200, { ok: true });
     }
 
     if (pathname === "/api/auth/me" && req.method === "GET") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Unauthorized" });
-      return sendJson(res, 200, { user: sanitizeUser(user) });
+      if (!user) return json(401, { error: "Unauthorized" });
+      return json(200, { user: sanitizeUser(user) });
     }
 
     // ---- Garage & Profile ----
     if (pathname === "/api/garage/buy" && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const { carId } = await readBody(req);
       const price = CAR_PRICES[carId];
-      if (price === undefined) return sendJson(res, 400, { error: "Unknown vehicle." });
+      if (price === undefined) return json(400, { error: "Unknown vehicle." });
       if (user.ownedCars.includes(carId)) {
         user.equippedCar = carId;
         scheduleSave();
-        return sendJson(res, 200, { user: sanitizeUser(user) });
+        return json(200, { user: sanitizeUser(user) });
       }
       if (!user.isPro && user.cash < price) {
-        return sendJson(res, 400, { error: "Not enough cash for this vehicle." });
+        return json(400, { error: "Not enough cash for this vehicle." });
       }
       if (!user.isPro) user.cash -= price;
       user.ownedCars.push(carId);
       user.equippedCar = carId;
       scheduleSave();
-      return sendJson(res, 200, { user: sanitizeUser(user) });
+      return json(200, { user: sanitizeUser(user) });
     }
 
     if (pathname === "/api/garage/equip" && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const { carId } = await readBody(req);
-      if (CAR_PRICES[carId] === undefined) return sendJson(res, 400, { error: "Unknown vehicle." });
+      if (CAR_PRICES[carId] === undefined) return json(400, { error: "Unknown vehicle." });
       if (!user.isPro && !user.ownedCars.includes(carId)) {
-        return sendJson(res, 403, { error: "Purchase this vehicle before equipping." });
+        return json(403, { error: "Purchase this vehicle before equipping." });
       }
       user.equippedCar = carId;
       scheduleSave();
-      return sendJson(res, 200, { user: sanitizeUser(user) });
+      return json(200, { user: sanitizeUser(user) });
     }
 
-    // ---- Record Completed Race ----
+    // ---- Record Completed Race (Server-Authoritative & Anti-Cheat) ----
     if (pathname === "/api/races/record" && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
+
+      const now = Date.now();
+      const lastAt = lastRaceAtByUser.get(user.id) || 0;
+      if (now - lastAt < 3000) {
+        return json(429, { error: "Please wait a moment before recording another race." });
+      }
+
       const body = await readBody(req);
-      const place = Math.max(1, Math.min(5, Number(body.place) || 5));
-      const wpm = Math.max(0, Math.min(300, Number(body.wpm) || 0));
-      const accuracy = Math.max(0, Math.min(100, Number(body.accuracy) || 0));
-      const timeSec = Math.max(0.1, Number(body.timeSec) || 1);
-      const earned = Math.max(0, Number(body.earned) || 0);
-      const xpEarned = Math.max(0, Number(body.xpEarned) || 0);
-      const maxStreak = Math.max(0, Number(body.maxStreak) || 0);
+      const place = Math.max(1, Math.min(5, Math.round(Number(body.place) || 5)));
+      const wpm = Number(body.wpm);
+      const accuracy = Number(body.accuracy);
+      const timeSec = Number(body.timeSec);
+      const maxStreak = Math.max(0, Math.min(400, Math.round(Number(body.maxStreak) || 0)));
       const isOnline = Boolean(body.isOnline);
+
+      if (!Number.isFinite(wpm) || wpm < 0 || wpm > 220) {
+        return json(400, { error: "Invalid race speed detected." });
+      }
+      if (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100) {
+        return json(400, { error: "Invalid race accuracy." });
+      }
+      if (!Number.isFinite(timeSec) || timeSec < 2 || timeSec > 1800) {
+        return json(400, { error: "Invalid race duration." });
+      }
+
+      // Compute prize money & XP authoritatively on the server
+      const placeBonus = [1100, 750, 520, 350, 220][place - 1] || 200;
+      const speedBonus = Math.round(wpm * 6.5);
+      const accBonus = Math.round((accuracy / 100) * 180);
+      const streakBonus = Math.round(maxStreak * 3.5);
+      const proMult = user.isPro ? 1.25 : 1;
+      const earned = Math.round((placeBonus + speedBonus + accBonus + streakBonus) * proMult);
+      const xpEarned = Math.round((120 + wpm * 2.5 + (place === 1 ? 140 : 40)) * proMult);
+
+      lastRaceAtByUser.set(user.id, now);
 
       const league = applyRaceResultToUser(user, {
         place,
@@ -306,23 +402,25 @@ async function handleHttp(req, res) {
         wpm: Number(wpm.toFixed(1)),
         accuracy: Number(accuracy.toFixed(1)),
         timeSec: Number(timeSec.toFixed(2)),
+        earned,
+        xpEarned,
         leagueDelta: league.leagueDelta,
-        finishedAt: Date.now()
+        finishedAt: now
       };
       getDb().races.unshift(raceRec);
       if (getDb().races.length > 500) getDb().races.length = 500;
       scheduleSave();
 
-      return sendJson(res, 200, { user: sanitizeUser(user), league, race: raceRec });
+      return json(200, { user: sanitizeUser(user), league, race: raceRec, earned, xpEarned });
     }
 
     if (pathname === "/api/races/history" && req.method === "GET") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const items = getDb()
         .races.filter((r) => r.userId === user.id)
         .slice(0, 30);
-      return sendJson(res, 200, { history: items });
+      return json(200, { history: items });
     }
 
     // ---- Unlimited Stories ----
@@ -340,12 +438,15 @@ async function handleHttp(req, res) {
           viewedByMe: user ? (s.views || []).includes(user.id) : false,
           canDelete: user ? s.userId === user.id : false
         }));
-      return sendJson(res, 200, { stories: list });
+      return json(200, { stories: list });
     }
 
     if (pathname === "/api/stories" && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in to publish stories." });
+      if (!user) return json(401, { error: "Sign in to publish stories." });
+      if (!checkRateLimit(`story_post:${user.id}`, 15, 60 * 60 * 1000)) {
+        return json(429, { error: "Story publishing rate limit reached. Try again later." });
+      }
       const body = await readBody(req);
       const title = String(body.title || "").trim().slice(0, 80);
       const content = String(body.content || "").trim().slice(0, 600);
@@ -358,7 +459,7 @@ async function handleHttp(req, res) {
         : "#0f2422";
 
       if (!title || content.length < 4) {
-        return sendJson(res, 400, { error: "Story requires a title and at least a short message." });
+        return json(400, { error: "Story requires a title and at least a short message." });
       }
 
       const div = getDivisionForPoints(user.leaguePoints || 0);
@@ -382,47 +483,47 @@ async function handleHttp(req, res) {
       };
       getDb().stories.unshift(story);
       scheduleSave();
-      return sendJson(res, 201, { story: { ...story, likeCount: 0, viewCount: 1, likedByMe: false, viewedByMe: true, canDelete: true } });
+      return json(201, { story: { ...story, likeCount: 0, viewCount: 1, likedByMe: false, viewedByMe: true, canDelete: true } });
     }
 
     const storyViewMatch = pathname.match(/^\/api\/stories\/([^/]+)\/view$/);
     if (storyViewMatch && req.method === "POST") {
       const user = getAuthedUser(req);
       const story = getDb().stories.find((s) => s.id === storyViewMatch[1]);
-      if (!story) return sendJson(res, 404, { error: "Story not found" });
+      if (!story) return json(404, { error: "Story not found" });
       if (user && !story.views.includes(user.id)) {
         story.views.push(user.id);
         scheduleSave();
       }
-      return sendJson(res, 200, { viewCount: story.views.length });
+      return json(200, { viewCount: story.views.length });
     }
 
     const storyLikeMatch = pathname.match(/^\/api\/stories\/([^/]+)\/like$/);
     if (storyLikeMatch && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const story = getDb().stories.find((s) => s.id === storyLikeMatch[1]);
-      if (!story) return sendJson(res, 404, { error: "Story not found" });
+      if (!story) return json(404, { error: "Story not found" });
       const idx = story.likes.indexOf(user.id);
       if (idx === -1) story.likes.push(user.id);
       else story.likes.splice(idx, 1);
       scheduleSave();
-      return sendJson(res, 200, { likeCount: story.likes.length, likedByMe: idx === -1 });
+      return json(200, { likeCount: story.likes.length, likedByMe: idx === -1 });
     }
 
     const storyDeleteMatch = pathname.match(/^\/api\/stories\/([^/]+)$/);
     if (storyDeleteMatch && req.method === "DELETE") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const db = getDb();
       const idx = db.stories.findIndex((s) => s.id === storyDeleteMatch[1]);
-      if (idx === -1) return sendJson(res, 404, { error: "Story not found" });
+      if (idx === -1) return json(404, { error: "Story not found" });
       if (db.stories[idx].userId !== user.id) {
-        return sendJson(res, 403, { error: "Only the story creator can delete this story." });
+        return json(403, { error: "Only the story creator can delete this story." });
       }
       db.stories.splice(idx, 1);
       scheduleSave();
-      return sendJson(res, 200, { ok: true });
+      return json(200, { ok: true });
     }
 
     // ---- Leagues & Leaderboards ----
@@ -432,7 +533,7 @@ async function handleHttp(req, res) {
         ...d,
         playerCount: users.filter((u) => getDivisionForPoints(u.leaguePoints || 0).id === d.id).length
       }));
-      return sendJson(res, 200, { divisions });
+      return json(200, { divisions });
     }
 
     if (pathname === "/api/leaderboards" && req.method === "GET") {
@@ -460,25 +561,25 @@ async function handleHttp(req, res) {
         ...sanitizePublicUser(u),
         isMe: me ? u.id === me.id : false
       }));
-      return sendJson(res, 200, { scope, leaderboard: ranked });
+      return json(200, { scope, leaderboard: ranked });
     }
 
     // ---- Friends ----
     if (pathname === "/api/friends/add" && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const { username } = await readBody(req);
       const target = getDb().users.find(
         (u) => u.username.toLowerCase() === String(username || "").trim().toLowerCase()
       );
-      if (!target) return sendJson(res, 404, { error: "No player found with that username." });
-      if (target.id === user.id) return sendJson(res, 400, { error: "You cannot add yourself." });
+      if (!target) return json(404, { error: "No player found with that username." });
+      if (target.id === user.id) return json(400, { error: "You cannot add yourself." });
       user.friends = user.friends || [];
       if (!user.friends.includes(target.id)) {
         user.friends.push(target.id);
         scheduleSave();
       }
-      return sendJson(res, 200, { user: sanitizeUser(user), added: sanitizePublicUser(target) });
+      return json(200, { user: sanitizeUser(user), added: sanitizePublicUser(target) });
     }
 
     // ---- Tournaments ----
@@ -492,15 +593,15 @@ async function handleHttp(req, res) {
           isCreator: user ? t.creatorId === user.id : false,
           hasJoined: user ? t.participants.some((p) => p.userId === user.id) : false
         }));
-      return sendJson(res, 200, { tournaments: list });
+      return json(200, { tournaments: list });
     }
 
     if (pathname === "/api/tournaments" && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in to create a tournament." });
+      if (!user) return json(401, { error: "Sign in to create a tournament." });
       const body = await readBody(req);
       const title = String(body.title || "").trim().slice(0, 60);
-      if (title.length < 3) return sendJson(res, 400, { error: "Tournament title must be at least 3 characters." });
+      if (title.length < 3) return json(400, { error: "Tournament title must be at least 3 characters." });
       const maxPlayers = Math.max(4, Math.min(16, Number(body.maxPlayers) || 8));
 
       const tour = {
@@ -518,49 +619,49 @@ async function handleHttp(req, res) {
       };
       getDb().tournaments.unshift(tour);
       scheduleSave();
-      return sendJson(res, 201, { tournament: { ...tour, isCreator: true, hasJoined: true } });
+      return json(201, { tournament: { ...tour, isCreator: true, hasJoined: true } });
     }
 
     const trnJoinMatch = pathname.match(/^\/api\/tournaments\/([^/]+)\/join$/);
     if (trnJoinMatch && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const tour = getDb().tournaments.find((t) => t.id === trnJoinMatch[1]);
-      if (!tour) return sendJson(res, 404, { error: "Tournament not found" });
-      if (tour.status !== "open") return sendJson(res, 400, { error: "Tournament is no longer open for registration." });
+      if (!tour) return json(404, { error: "Tournament not found" });
+      if (tour.status !== "open") return json(400, { error: "Tournament is no longer open for registration." });
       if (tour.participants.some((p) => p.userId === user.id)) {
-        return sendJson(res, 400, { error: "You have already joined this tournament." });
+        return json(400, { error: "You have already joined this tournament." });
       }
       if (tour.participants.length >= tour.maxPlayers) {
-        return sendJson(res, 400, { error: "Tournament is full." });
+        return json(400, { error: "Tournament is full." });
       }
       tour.participants.push({ userId: user.id, name: user.username, points: 0, wins: 0, eliminated: false });
       scheduleSave();
-      return sendJson(res, 200, { tournament: { ...tour, isCreator: tour.creatorId === user.id, hasJoined: true } });
+      return json(200, { tournament: { ...tour, isCreator: tour.creatorId === user.id, hasJoined: true } });
     }
 
     const trnStartMatch = pathname.match(/^\/api\/tournaments\/([^/]+)\/start$/);
     if (trnStartMatch && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const tour = getDb().tournaments.find((t) => t.id === trnStartMatch[1]);
-      if (!tour) return sendJson(res, 404, { error: "Tournament not found" });
-      if (tour.creatorId !== user.id) return sendJson(res, 403, { error: "Only the tournament creator can start it." });
-      if (tour.participants.length < 2) return sendJson(res, 400, { error: "Need at least 2 participants to start." });
+      if (!tour) return json(404, { error: "Tournament not found" });
+      if (tour.creatorId !== user.id) return json(403, { error: "Only the tournament creator can start it." });
+      if (tour.participants.length < 2) return json(400, { error: "Need at least 2 participants to start." });
       tour.status = "active";
       tour.round = 1;
       scheduleSave();
-      return sendJson(res, 200, { tournament: { ...tour, isCreator: true, hasJoined: true } });
+      return json(200, { tournament: { ...tour, isCreator: true, hasJoined: true } });
     }
 
     const trnAdvanceMatch = pathname.match(/^\/api\/tournaments\/([^/]+)\/advance$/);
     if (trnAdvanceMatch && req.method === "POST") {
       const user = getAuthedUser(req);
-      if (!user) return sendJson(res, 401, { error: "Sign in required" });
+      if (!user) return json(401, { error: "Sign in required" });
       const tour = getDb().tournaments.find((t) => t.id === trnAdvanceMatch[1]);
-      if (!tour) return sendJson(res, 404, { error: "Tournament not found" });
-      if (tour.creatorId !== user.id) return sendJson(res, 403, { error: "Only the creator can advance rounds." });
-      if (tour.status !== "active") return sendJson(res, 400, { error: "Tournament is not active." });
+      if (!tour) return json(404, { error: "Tournament not found" });
+      if (tour.creatorId !== user.id) return json(403, { error: "Only the creator can advance rounds." });
+      if (tour.status !== "active") return json(400, { error: "Tournament is not active." });
 
       const active = tour.participants.filter((p) => !p.eliminated);
       active.forEach((p) => {
@@ -581,7 +682,7 @@ async function handleHttp(req, res) {
         tour.round += 1;
       }
       scheduleSave();
-      return sendJson(res, 200, { tournament: { ...tour, isCreator: true, hasJoined: true } });
+      return json(200, { tournament: { ...tour, isCreator: true, hasJoined: true } });
     }
 
     // ---- Active Public Lobbies ----
@@ -596,13 +697,13 @@ async function handleHttp(req, res) {
           playerCount: r.players.size,
           maxPlayers: 5
         }));
-      return sendJson(res, 200, { lobbies: list });
+      return json(200, { lobbies: list });
     }
 
-    sendJson(res, 404, { error: "Not found" });
+    json(404, { error: "Not found" });
   } catch (err) {
     console.error("HTTP error:", err);
-    sendJson(res, 500, { error: err.message || "Internal server error" });
+    json(500, { error: err.message || "Internal server error" });
   }
 }
 
@@ -751,6 +852,19 @@ function startRoomRace(room) {
           if (b.progress >= 1) b.finishTime = elapsed;
         }
 
+        const allHumansFinished =
+          room.players.size === 0 ||
+          Array.from(room.players.values()).every((p) => p.finishTime !== null);
+        const allBotsFinished = room.bots.every((b) => b.finishTime !== null);
+        const timedOut = elapsed >= 300;
+
+        if ((allHumansFinished && allBotsFinished) || timedOut) {
+          room.phase = "finished";
+          broadcast(room, { type: "state", room: serializeRoom(room) });
+          clearRoomTimers(room);
+          return;
+        }
+
         broadcast(room, { type: "state", room: serializeRoom(room) });
       }, 80);
     }, 1800)
@@ -787,9 +901,21 @@ const wss = new WebSocketServer({ server });
 wss.on("connection", (ws) => {
   ws.clientId = `p_${clientSeq++}`;
   ws.room = null;
+  ws.msgWindowStart = Date.now();
+  ws.msgCount = 0;
   ws.send(JSON.stringify({ type: "welcome", clientId: ws.clientId }));
 
   ws.on("message", (raw) => {
+    const now = Date.now();
+    if (now - ws.msgWindowStart >= 1000) {
+      ws.msgWindowStart = now;
+      ws.msgCount = 0;
+    }
+    ws.msgCount += 1;
+    if (ws.msgCount > 35) {
+      return;
+    }
+
     let msg;
     try {
       msg = JSON.parse(raw.toString());
@@ -801,7 +927,7 @@ wss.on("connection", (ws) => {
       if (ws.readyState === 1) ws.send(JSON.stringify({ type: "error", message: text }));
     };
 
-    const userRecord = msg.token ? findUserById(verifyToken(msg.token)) : null;
+    const userRecord = msg.token ? findUserFromToken(msg.token) : null;
 
     // Create a brand new creator-controlled room
     if (msg.type === "create_room") {
@@ -947,23 +1073,31 @@ wss.on("connection", (ws) => {
       return;
     }
 
-    // Live movement updates
+    // Live movement updates (rate-bounded & monotonic anti-cheat)
     if (msg.type === "progress" && ws.room && ws.room.phase === "racing") {
       const p = ws.room.players.get(ws.clientId);
-      if (!p) return;
-      p.progress = Math.max(p.progress, Math.min(1, Number(msg.progress) || 0));
-      p.wpm = Math.max(0, Math.min(300, Number(msg.wpm) || 0));
+      if (!p || p.finishTime !== null) return;
+      const dtSec = Math.max(0.05, Math.min(2, (now - (p.lastProgressAt || ws.room.raceStartAt || now)) / 1000));
+      p.lastProgressAt = now;
+      const passageLen = Math.max(40, ws.room.passage?.length || 160);
+      // Max plausible burst (~240 WPM with nitro/power headroom)
+      const maxDelta = Math.max(0.08, ((240 * 5) / 60 / passageLen) * dtSec * 1.6);
+      const requested = Math.max(0, Math.min(1, Number(msg.progress) || 0));
+      p.progress = Math.max(p.progress, Math.min(1, Math.min(requested, p.progress + maxDelta)));
+      p.wpm = Math.max(0, Math.min(220, Number(msg.wpm) || 0));
       p.braking = Boolean(msg.braking);
       return;
     }
 
-    if (msg.type === "finish" && ws.room) {
+    if (msg.type === "finish" && ws.room && ws.room.phase === "racing") {
       const p = ws.room.players.get(ws.clientId);
-      if (!p) return;
+      if (!p || p.finishTime !== null) return;
+      if (p.progress < 0.85) return;
+      const serverElapsed = Math.max(2, (now - (ws.room.raceStartAt || now)) / 1000);
       p.progress = 1;
-      p.wpm = Math.max(0, Math.min(300, Number(msg.wpm) || 0));
+      p.wpm = Math.max(0, Math.min(220, Number(msg.wpm) || 0));
       p.braking = false;
-      p.finishTime = Number(msg.timeSec) || (Date.now() - ws.room.raceStartAt) / 1000;
+      p.finishTime = Number(serverElapsed.toFixed(2));
       broadcast(ws.room, { type: "state", room: serializeRoom(ws.room) });
       return;
     }

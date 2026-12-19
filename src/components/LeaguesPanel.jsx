@@ -76,7 +76,18 @@ export default function LeaguesPanel({ user, onUserUpdated, onClose }) {
   return (
     <div className="overlay" onClick={onClose}>
       <section className="glass-card panel-card" onClick={(e) => e.stopPropagation()} aria-label="Leagues and Competitions">
-        <header className="panel-head">
+        <header className="panel-head is-leagues-head">
+          <div className="panel-head-media" aria-hidden="true">
+            <img
+              src="/images/grid-leagues.webp"
+              alt=""
+              width={1344}
+              height={756}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="panel-head-scrim" />
+          </div>
           <div className="panel-title">
             <div className="panel-icon amber">
               <Trophy size={20} weight="duotone" />

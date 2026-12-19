@@ -952,14 +952,49 @@
 }
 
 .wp-closing-box {
-  padding: 36px 44px;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 44px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #0d1928 0%, #0a1420 55%, #0c2123 100%);
+  background: #0a121d;
   border: 1px solid rgba(45, 212, 191, 0.22);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
+}
+
+.wp-closing-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wp-closing-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% center;
+  opacity: 0.56;
+  display: block;
+}
+
+.wp-closing-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 11, 18, 0.94) 0%,
+    rgba(7, 11, 18, 0.78) 52%,
+    rgba(7, 11, 18, 0.42) 100%
+  );
+}
+
+.wp-closing-copy,
+.wp-closing-actions {
+  position: relative;
+  z-index: 2;
 }
 
 .wp-closing-copy {
@@ -1382,6 +1417,27 @@
 @keyframes pitpassBeam {
   0% { left: -44%; }
   100% { left: 104%; }
+}
+
+@media (max-width: 640px) {
+  .wp-hero-img {
+    object-position: 70% center;
+  }
+  .wp-hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 11, 19, 0.55) 0%,
+      rgba(6, 11, 19, 0.78) 55%,
+      rgba(6, 11, 19, 0.96) 100%
+    );
+  }
+  .wp-closing-box {
+    padding: 28px 22px;
+  }
+  .wp-closing-media img {
+    object-position: 75% center;
+    opacity: 0.38;
+  }
 }
 
 @media (max-width: 480px) {
