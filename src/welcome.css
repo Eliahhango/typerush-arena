@@ -162,9 +162,9 @@
 /* ---------- Full-Bleed Cinematic Hero ---------- */
 .wp-hero {
   position: relative;
-  min-height: 640px;
+  min-height: 540px;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   overflow: hidden;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -213,10 +213,9 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding-top: 76px;
-  padding-bottom: 40px;
-  gap: 56px;
+  justify-content: center;
+  padding-top: 72px;
+  padding-bottom: 72px;
 }
 
 .wp-hero-copy {
@@ -384,7 +383,7 @@
 
 /* ---------- Editorial Sections ---------- */
 .wp-section {
-  padding: 88px 0;
+  padding: 72px 0;
   background: #060b13;
 }
 
@@ -418,7 +417,7 @@
 
 .wp-section-head {
   max-width: 620px;
-  margin-bottom: 44px;
+  margin-bottom: 32px;
 }
 
 /* Split Alternating Editorial Layout */
@@ -688,7 +687,7 @@
 /* ---------- Competitive Experience (Image-Backed Band) ---------- */
 .wp-competitive {
   position: relative;
-  padding: 96px 0;
+  padding: 76px 0;
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -890,19 +889,19 @@
 
 /* ---------- Closing CTA ---------- */
 .wp-closing {
-  padding: 24px 0 88px;
+  padding: 16px 0 72px;
   background: #060b13;
 }
 
 .wp-closing-box {
-  padding: 44px 48px;
+  padding: 36px 44px;
   border-radius: 16px;
   background: linear-gradient(135deg, #0d1928 0%, #0a1420 55%, #0c2123 100%);
   border: 1px solid rgba(45, 212, 191, 0.22);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 36px;
+  gap: 32px;
 }
 
 .wp-closing-copy {

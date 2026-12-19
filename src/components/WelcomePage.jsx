@@ -5,11 +5,9 @@ import {
   Trophy,
   Sparkle,
   Lightning,
-  ShieldCheck,
   ArrowRight,
   Play,
   X,
-  Gauge,
   Crown,
   Key,
   ChartLineUp,
@@ -32,27 +30,27 @@ const HOW_IT_WORKS = [
   {
     step: "01",
     title: "Create an Account",
-    desc: "Register your driver profile with secure credentials and enter Bronze Division with starter garage funds."
+    desc: "Set up your driver profile and enter the racing arena."
   },
   {
     step: "02",
     title: "Create or Join a Race",
-    desc: "Open a private lobby to generate a unique 4-character invitation code, or enter a host's code to join."
+    desc: "Start a private race or join using an invitation code."
   },
   {
     step: "03",
     title: "Prepare the Grid",
-    desc: "Hosts oversee the 5-lane lineup, remove AFK participants before launch, and choose whether to fill empty lanes with bots."
+    desc: "Invite friends and get everyone ready."
   },
   {
     step: "04",
     title: "Compete Live",
-    desc: "Hold your home row until green, maintain clean streaks to charge Nitro, and race head-to-head across wet night circuits."
+    desc: "Race against other players using your typing speed."
   },
   {
     step: "05",
     title: "Climb the Leagues",
-    desc: "Earn League Points, race cash, XP, and achievements — unlock higher-powered cars and compete in multi-round tournaments."
+    desc: "Earn points, unlock rewards, and improve your ranking."
   }
 ];
 
@@ -104,7 +102,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
           </a>
 
           <nav className="wp-nav-links" aria-label="Primary">
-            <a href="#racing">Racing Physics</a>
+            <a href="#racing">Racing</a>
             <a href="#multiplayer">Multiplayer</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#leagues">Leagues</a>
@@ -138,11 +136,6 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
 
         <div className="wp-container wp-hero-content">
           <div className="wp-hero-copy">
-            <div className="wp-eyebrow">
-              <span className="wp-live-dot" />
-              <span>Competitive Multiplayer Typing Motorsport</span>
-            </div>
-
             <h1>
               Type Faster.
               <br />
@@ -152,9 +145,8 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
             </h1>
 
             <p className="wp-hero-desc">
-              Every keystroke drives your vehicle down a 5-lane circuit in real time. Create
-              private race lobbies with invitation codes, master smooth braking and Nitro bursts,
-              and progress from Bronze to Apex division.
+              Compete in real-time typing races, challenge friends, unlock faster vehicles, and
+              rise through competitive leagues.
             </p>
 
             <div className="wp-hero-cta">
@@ -171,30 +163,10 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
               </button>
             </div>
           </div>
-
-          {/* Factual Platform Specs Strip */}
-          <div className="wp-spec-strip" aria-label="Platform capabilities">
-            <div className="wp-spec-item">
-              <span className="wp-spec-k">GRID FORMAT</span>
-              <strong className="wp-spec-v">5-Lane Live Circuits</strong>
-            </div>
-            <div className="wp-spec-item">
-              <span className="wp-spec-k">COMPETITION</span>
-              <strong className="wp-spec-v">6 Ranked Divisions</strong>
-            </div>
-            <div className="wp-spec-item">
-              <span className="wp-spec-k">GARAGE FLEET</span>
-              <strong className="wp-spec-v">6 Performance Vehicles</strong>
-            </div>
-            <div className="wp-spec-item">
-              <span className="wp-spec-k">ENVIRONMENTS</span>
-              <strong className="wp-spec-v">Rainy · Sunset · Neon</strong>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Section 1: Racing Experience (Photo Left + Editorial Right) */}
+      {/* Section 1: Racing */}
       <section id="racing" className="wp-section">
         <div className="wp-container wp-split">
           <div className="wp-media-frame">
@@ -204,41 +176,28 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
               loading="lazy"
               decoding="async"
             />
-            <div className="wp-media-caption">
-              <Gauge size={15} weight="duotone" />
-              <span>Velocity-driven acceleration · Wet asphalt reflections · Dynamic Nitro surge</span>
-            </div>
           </div>
 
           <div className="wp-split-copy">
-            <span className="wp-section-tag">01 / Racing Physics</span>
-            <h2>Built to feel like driving, not filling out a form.</h2>
+            <h2>Built to Feel Like Driving.</h2>
             <p>
-              Vehicles launch cleanly from behind the checkered start line with damped suspension,
-              realistic acceleration, and responsive brake-light feedback the instant you slip on a
-              key. Chain clean keystrokes to charge your Nitro meter and surge ahead on the
-              straightaways.
+              Experience responsive vehicle movement, realistic acceleration, Nitro boosts, and
+              dynamic racing environments.
             </p>
 
             <ul className="wp-feature-list">
               <li>
-                <Lightning size={17} weight="duotone" />
+                <Lightning size={18} weight="duotone" />
                 <div>
-                  <strong>Price-Scaled Vehicle Performance</strong>
-                  <span>
-                    Upgrade from Coral GT to Phantom X for stronger acceleration, faster Nitro
-                    charge rates, custom exhaust flames, and distinct engine pitch.
-                  </span>
+                  <strong>Vehicle Upgrades</strong>
+                  <span>Unlock faster cars with stronger acceleration and Nitro boosts.</span>
                 </div>
               </li>
               <li>
-                <SlidersHorizontal size={17} weight="duotone" />
+                <SlidersHorizontal size={18} weight="duotone" />
                 <div>
-                  <strong>Dynamic Weather &amp; Telemetry</strong>
-                  <span>
-                    Race across Rainy Night, Sunset Highway, and Neon City with live WPM gauges,
-                    personal-best ghost pacers, and post-race speed curves.
-                  </span>
+                  <strong>Dynamic Racing Environments</strong>
+                  <span>Race across Rainy Night, Sunset, and Neon City tracks.</span>
                 </div>
               </li>
             </ul>
@@ -246,50 +205,39 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
         </div>
       </section>
 
-      {/* Section 2: Multiplayer Lobbies (Editorial Left + Structured Lobby Preview Right) */}
+      {/* Section 2: Multiplayer */}
       <section id="multiplayer" className="wp-section wp-section-alt">
         <div className="wp-container wp-split wp-split-reverse">
           <div className="wp-split-copy">
-            <span className="wp-section-tag">02 / Multiplayer Lobbies</span>
-            <h2>Structured lobbies with full host control.</h2>
+            <h2>Create Races. Invite Friends. Compete.</h2>
             <p>
-              Start a private room in one click, share your unique 4-character invitation code, and
-              watch registered racers lock into the starting grid in real time. Server-enforced
-              permissions keep every race fair from lobby setup to checkered flag.
+              Create private race rooms, share invitation codes, manage participants, and start
+              competing together.
             </p>
 
             <ul className="wp-feature-list">
               <li>
-                <Key size={17} weight="duotone" />
+                <Key size={18} weight="duotone" />
                 <div>
-                  <strong>Instant Invitation Codes</strong>
-                  <span>
-                    Validated room joining prevents duplicate entries, expired codes, or late
-                    intrusions after countdown begins.
-                  </span>
+                  <strong>Easy Race Invitations</strong>
+                  <span>Share a 4-character room code so friends can join your lobby.</span>
                 </div>
               </li>
               <li>
-                <Crown size={17} weight="duotone" />
+                <Crown size={18} weight="duotone" />
                 <div>
-                  <strong>Authoritative Host Permissions</strong>
-                  <span>
-                    Only the race creator can remove AFK participants before launch, toggle AI bot
-                    fill for open lanes, and start the countdown.
-                  </span>
+                  <strong>Race Host Controls</strong>
+                  <span>Review joined racers, remove inactive players, and start the race.</span>
                 </div>
               </li>
             </ul>
           </div>
 
-          {/* Crisp Architectural Lobby Preview */}
-          <div className="wp-lobby-preview" aria-label="Multiplayer lobby capabilities">
+          {/* Clean Visual Lobby Preview */}
+          <div className="wp-lobby-preview" aria-label="Private race lobby preview">
             <div className="wp-lp-head">
-              <div>
-                <span className="wp-lp-label">PRIVATE RACE LOBBY</span>
-                <strong>Synchronized 5-Lane Grid</strong>
-              </div>
-              <span className="wp-lp-code">INVITE CODE</span>
+              <strong>Race Lobby</strong>
+              <span className="wp-lp-code">CODE · R7KQ</span>
             </div>
 
             <div className="wp-lp-rows">
@@ -297,31 +245,26 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
                 <span className="wp-lp-dot teal" />
                 <div className="wp-lp-info">
                   <strong>Race Creator</strong>
-                  <small>Controls lobby start, bot fill &amp; participant removal</small>
+                  <small>Starts race &amp; manages participants</small>
                 </div>
-                <span className="wp-lp-tag gold">HOST</span>
+                <span className="wp-lp-tag gold">Host</span>
               </div>
               <div className="wp-lp-row">
                 <span className="wp-lp-dot sky" />
                 <div className="wp-lp-info">
-                  <strong>Invited Participants</strong>
-                  <small>Join via 4-character code · Real-time WebSocket sync</small>
+                  <strong>Invited Friends</strong>
+                  <small>Joined via invitation code</small>
                 </div>
-                <span className="wp-lp-tag">READY</span>
+                <span className="wp-lp-tag">Ready</span>
               </div>
               <div className="wp-lp-row">
                 <span className="wp-lp-dot slate" />
                 <div className="wp-lp-info">
-                  <strong>Optional AI Grid Fill</strong>
-                  <small>Automatically fills remaining open lanes on launch</small>
+                  <strong>Open Starting Slots</strong>
+                  <small>Up to 5 racers on the grid</small>
                 </div>
-                <span className="wp-lp-tag muted">TOGGLE</span>
+                <span className="wp-lp-tag muted">Open</span>
               </div>
-            </div>
-
-            <div className="wp-lp-foot">
-              <ShieldCheck size={15} weight="duotone" />
-              <span>Server-validated sessions · Synchronized countdown &amp; standings</span>
             </div>
           </div>
         </div>
@@ -331,8 +274,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       <section id="how-it-works" className="wp-section">
         <div className="wp-container">
           <div className="wp-section-head">
-            <span className="wp-section-tag">03 / How It Works</span>
-            <h2>From sign-up to checkered flag in five steps.</h2>
+            <h2>How It Works</h2>
           </div>
 
           <ol className="wp-steps-grid">
@@ -347,7 +289,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
         </div>
       </section>
 
-      {/* Section 4: Competitive Experience (Image-Backed Band) */}
+      {/* Section 4: Competitive Progression */}
       <section id="leagues" className="wp-competitive">
         <div className="wp-comp-media" aria-hidden="true">
           <img
@@ -361,12 +303,10 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
 
         <div className="wp-container wp-comp-inner">
           <div className="wp-comp-copy">
-            <span className="wp-section-tag">04 / Competitive Progression</span>
-            <h2>Ranked leagues, tournaments &amp; live leaderboards.</h2>
+            <h2>Compete. Earn Points. Climb the Rankings.</h2>
             <p>
-              Every completed race feeds directly into your competitive career. Gain League Points
-              for podium finishes, speed, and accuracy to earn promotion across six divisions — or
-              organize multi-round elimination tournaments with friends.
+              Win races, earn League Points, unlock rewards, and advance through six competitive
+              divisions.
             </p>
 
             <div className="wp-comp-pillars">
@@ -374,24 +314,20 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
                 <Trophy size={18} weight="duotone" />
                 <div>
                   <strong>Creator Tournaments</strong>
-                  <span>Host 4, 8, or 16-player brackets with round-by-round elimination.</span>
+                  <span>Organize multi-round elimination brackets.</span>
                 </div>
               </div>
               <div className="wp-pillar">
                 <Users size={18} weight="duotone" />
                 <div>
-                  <strong>Three Leaderboard Scopes</strong>
-                  <span>Compare standings globally, inside your division, or against friends.</span>
+                  <strong>Global &amp; Friends Leaderboards</strong>
+                  <span>Compare rankings globally, in your division, or with friends.</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="wp-division-board" aria-label="Competitive divisions">
-            <div className="wp-div-head">
-              <span>COMPETITIVE DIVISIONS</span>
-              <span>PROMOTION THRESHOLDS</span>
-            </div>
+          <div className="wp-division-board" aria-label="Six competitive divisions">
             <div className="wp-div-list">
               {DIVISIONS.map((div) => (
                 <div key={div.name} className="wp-div-row">
@@ -407,12 +343,11 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
         </div>
       </section>
 
-      {/* Section 5: Community & Profiles */}
+      {/* Section 5: Community */}
       <section id="community" className="wp-section">
         <div className="wp-container">
           <div className="wp-section-head">
-            <span className="wp-section-tag">05 / Community &amp; Telemetry</span>
-            <h2>Share your victories. Track every millisecond.</h2>
+            <h2>Your Racing Journey, Shared.</h2>
           </div>
 
           <div className="wp-comm-grid">
@@ -420,17 +355,13 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
               <div className="wp-comm-icon teal">
                 <Sparkle size={22} weight="duotone" />
               </div>
-              <h3>Unlimited Racing Stories</h3>
+              <h3>Racing Stories</h3>
               <p>
-                Publish race updates, personal best milestones, open challenges, and typing tips to
-                the community feed. Choose between 24-hour highlights or permanent posts, complete
-                with viewer counts, likes, and creator controls.
+                Share victories, achievements, challenges, and updates with the racing community.
               </p>
               <div className="wp-comm-tags">
-                <span>Race Updates</span>
-                <span>Achievements</span>
                 <span>24h or Permanent</span>
-                <span>View &amp; Like Tracking</span>
+                <span>Likes &amp; Views</span>
               </div>
             </article>
 
@@ -438,16 +369,12 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
               <div className="wp-comm-icon sky">
                 <ChartLineUp size={22} weight="duotone" />
               </div>
-              <h3>Driver Profiles &amp; Career Analytics</h3>
+              <h3>Driver Profiles</h3>
               <p>
-                Every account tracks win/loss records, average and peak WPM, accuracy trends,
-                missed-key diagnostics, unlockable achievements, and a full persistent race history
-                linked directly to your division ranking.
+                Track your racing history, performance, achievements, and competitive progress.
               </p>
               <div className="wp-comm-tags">
-                <span>WPM Speed Curves</span>
-                <span>Missed Keys</span>
-                <span>Win / Loss Record</span>
+                <span>Race History</span>
                 <span>Achievements</span>
               </div>
             </article>
@@ -459,12 +386,8 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
       <section className="wp-closing">
         <div className="wp-container wp-closing-box">
           <div className="wp-closing-copy">
-            <span className="wp-section-tag">Ready on the Grid</span>
-            <h2>Take your place at the starting line.</h2>
-            <p>
-              Create a free account to unlock multiplayer lobbies, league progression, garage
-              upgrades, and community stories — or jump straight into the solo demo.
-            </p>
+            <h2>Ready on the Grid?</h2>
+            <p>Create your account and start competing today.</p>
           </div>
 
           <div className="wp-closing-actions">
@@ -480,7 +403,7 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Minimal Footer */}
       <footer className="wp-footer">
         <div className="wp-container wp-footer-inner">
           <div className="wp-brand">
@@ -492,16 +415,13 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
             </span>
           </div>
           <div className="wp-footer-links">
-            <a href="#racing">Physics</a>
-            <a href="#multiplayer">Multiplayer</a>
-            <a href="#leagues">Leagues</a>
-            <a href="#community">Community</a>
             <button type="button" onClick={() => openAuth("login")}>Sign In</button>
+            <button type="button" onClick={() => openAuth("register")}>Create Account</button>
           </div>
         </div>
       </footer>
 
-      {/* Auth Modal (100% preserved working backend auth) */}
+      {/* Auth Modal */}
       {authMode && (
         <div className="overlay wp-auth-overlay" onClick={() => !submitting && setAuthMode(null)}>
           <div className="glass-card auth-card" onClick={(e) => e.stopPropagation()}>
