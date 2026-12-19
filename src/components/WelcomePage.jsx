@@ -11,7 +11,11 @@ import {
   Crown,
   Key,
   ChartLineUp,
-  SlidersHorizontal
+  SlidersHorizontal,
+  UserCircle,
+  EnvelopeSimple,
+  LockSimple,
+  Money
 } from "@phosphor-icons/react";
 import { api, setToken } from "../services/api";
 import LoadingOverlay from "./LoadingOverlay";
@@ -442,76 +446,119 @@ export default function WelcomePage({ onAuthenticated, onGuestPlay }) {
         </div>
       </footer>
 
-      {/* Auth Modal */}
+      {/* Auth Modal — Motorsport Pit Pass Checkpoint */}
       {authMode && (
         <div className="overlay wp-auth-overlay" onClick={() => !submitting && setAuthMode(null)}>
-          <div className="glass-card auth-card" onClick={(e) => e.stopPropagation()}>
-            <div className="auth-head">
-              <div>
-                <h2>{authMode === "register" ? "Create Driver Account" : "Sign In to TypeRush"}</h2>
-                <p>
-                  {authMode === "register"
-                    ? "Start in Bronze Division with $1,500 starter garage funds."
-                    : "Access multiplayer lobbies, leagues, stories, and career stats."}
-                </p>
+          <div
+            className="wp-auth-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="wp-auth-accent-line" aria-hidden="true" />
+
+            <div className="wp-auth-head">
+              <div className="wp-auth-title-wrap">
+                <span className="wp-auth-crest" aria-hidden="true">
+                  <FlagCheckered size={19} weight="duotone" />
+                </span>
+                <div>
+                  <h2 id="auth-modal-title">
+                    {authMode === "register" ? "Create Driver Account" : "Sign In to TypeRush"}
+                  </h2>
+                  <p>
+                    {authMode === "register"
+                      ? "Start in Bronze Division with $1,500 starter garage funds."
+                      : "Access multiplayer lobbies, leagues, stories, and career stats."}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 className="icon-close"
+                disabled={submitting}
                 onClick={() => setAuthMode(null)}
                 aria-label="Close authentication modal"
               >
-                <X size={17} weight="bold" />
+                <X size={16} weight="bold" />
               </button>
             </div>
+
+            {authMode === "register" && !submitting && (
+              <div className="wp-starter-strip" aria-label="Starter account benefits">
+                <div className="wp-starter-pill">
+                  <span className="wp-starter-dot" />
+                  <span className="wp-starter-k">Division</span>
+                  <strong>Bronze</strong>
+                </div>
+                <div className="wp-starter-pill">
+                  <Money size={14} weight="duotone" className="accent-teal" />
+                  <span className="wp-starter-k">Garage Funds</span>
+                  <strong className="mono">$1,500</strong>
+                </div>
+              </div>
+            )}
 
             {submitting ? (
               <LoadingOverlay stage="auth" inline />
             ) : (
-              <form className="auth-form" onSubmit={handleSubmit}>
+              <form className="wp-auth-form" onSubmit={handleSubmit}>
                 {authMode === "register" && (
-                  <label className="auth-field">
+                  <label className="wp-auth-field">
                     <span>Driver Username</span>
-                    <input
-                      type="text"
-                      required
-                      minLength={2}
-                      maxLength={20}
-                      placeholder="e.g. ApexRacer"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                    />
+                    <div className="wp-input-wrap">
+                      <UserCircle size={17} weight="duotone" className="wp-input-ico" />
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={20}
+                        disabled={submitting}
+                        placeholder="e.g. ApexRacer"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                      />
+                    </div>
                   </label>
                 )}
 
-                <label className="auth-field">
+                <label className="wp-auth-field">
                   <span>{authMode === "register" ? "Email Address" : "Email or Username"}</span>
-                  <input
-                    type={authMode === "register" ? "email" : "text"}
-                    required
-                    placeholder={
-                      authMode === "register" ? "you@example.com" : "you@example.com or username"
-                    }
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+                  <div className="wp-input-wrap">
+                    <EnvelopeSimple size={17} weight="duotone" className="wp-input-ico" />
+                    <input
+                      type={authMode === "register" ? "email" : "text"}
+                      required
+                      disabled={submitting}
+                      placeholder={
+                        authMode === "register" ? "you@example.com" : "you@example.com or username"
+                      }
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
                 </label>
 
-                <label className="auth-field">
+                <label className="wp-auth-field">
                   <span>Password</span>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    placeholder="At least 6 characters"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
+                  <div className="wp-input-wrap">
+                    <LockSimple size={17} weight="duotone" className="wp-input-ico" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      disabled={submitting}
+                      placeholder="At least 6 characters"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
                 </label>
 
                 {error && <div className="auth-error">{error}</div>}
 
-                <button type="submit" className="btn-start auth-submit">
+                <button type="submit" className="wp-btn-cta wp-auth-submit" disabled={submitting}>
                   <span>{authMode === "register" ? "Create Account & Enter Lobby" : "Sign In"}</span>
                   <ArrowRight size={17} weight="bold" />
                 </button>

@@ -1097,3 +1097,309 @@
     transition: none;
   }
 }
+
+/* =====================================================================
+   Premium Driver Registration Card & Pit Pass Verification Animation
+   ===================================================================== */
+
+.wp-auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 452px;
+  margin: auto 0;
+  padding: 26px 26px 24px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, #0f1826 0%, #0a101b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 32px 72px -18px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  animation: wpAuthEnter 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@keyframes wpAuthEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wp-auth-accent-line {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 191, 0.75) 50%, transparent 100%);
+}
+
+.wp-auth-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.wp-auth-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wp-auth-crest {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #131e2e;
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  color: #2dd4bf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.wp-auth-head h2 {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.wp-auth-head p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+/* Compact Starter Perks Strip */
+.wp-starter-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.wp-starter-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(15, 25, 39, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+}
+
+.wp-starter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cd7f32;
+  flex-shrink: 0;
+}
+
+.wp-starter-k {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.wp-starter-pill strong {
+  margin-left: auto;
+  color: #f1f5f9;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Registration Form Inputs */
+.wp-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wp-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wp-auth-field span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.wp-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.wp-input-ico {
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.wp-input-wrap input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px 0 38px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #080d16;
+  color: #f8fafc;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.wp-input-wrap input::placeholder {
+  color: #475569;
+}
+
+.wp-input-wrap input:focus {
+  border-color: rgba(45, 212, 191, 0.55);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12);
+  background: #0a111c;
+}
+
+.wp-input-wrap:focus-within .wp-input-ico {
+  color: #2dd4bf;
+}
+
+.wp-auth-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.wp-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Pit Pass Verification Checkpoint Animation */
+.pitpass-inline {
+  padding: 20px 6px 12px;
+}
+
+.pitpass-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 24px 18px;
+  border-radius: 12px;
+  background: rgba(8, 13, 22, 0.85);
+  border: 1px solid rgba(45, 212, 191, 0.2);
+}
+
+.pitpass-emblem {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #132234 0%, #0b1420 100%);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #2dd4bf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.14);
+}
+
+.pitpass-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #5eead4, transparent);
+  box-shadow: 0 0 10px rgba(94, 234, 212, 0.85);
+  animation: pitpassScan 1.8s ease-in-out infinite;
+}
+
+@keyframes pitpassScan {
+  0%, 100% { top: 8%; opacity: 0.4; }
+  50% { top: 88%; opacity: 1; }
+}
+
+.pitpass-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pitpass-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #2dd4bf;
+}
+
+.pitpass-copy h3 {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pitpass-copy p {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.pitpass-bar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pitpass-bar-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #2dd4bf, #38bdf8, transparent);
+  animation: pitpassBeam 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pitpassBeam {
+  0% { left: -44%; }
+  100% { left: 104%; }
+}
+
+@media (max-width: 480px) {
+  .wp-auth-card {
+    padding: 20px 18px;
+  }
+  .wp-starter-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-auth-card,
+  .pitpass-scan-line,
+  .pitpass-bar-beam {
+    animation: none;
+  }
+  .pitpass-bar-beam {
+    left: 29%;
+  }
+}
